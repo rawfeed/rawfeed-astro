@@ -153,18 +153,20 @@ const markdownParser = new Marked({
     paragraph(token) {
       return (
         "<p>" +
-        this.parser
-          .parseInline(token.tokens)
-          .replace(
-            /(<a\b[^>]*)(>.*?<\/a>)\{:\s*target="\\?_blank"\}/g,
-            '$1 target="_blank" rel="noopener noreferrer"$2',
-          ) +
+        this.parser.parseInline(token.tokens) +
         "</p>\n"
       );
     },
   },
 });
-const markdown = (value) => markdownParser.parse(String(value ?? ""));
+// marked has no kramdown attribute syntax. A link followed by {:target="_blank"}
+// (escaped or not, with or without the backslash kramdown users write) opens in a new tab.
+const KRAMDOWN_TARGET =
+  /(<a\b[^>]*?)>((?:(?!<\/a>)[\s\S])*)<\/a>\{:\s*target=(?:"|&quot;)\\?_blank(?:"|&quot;)\}/g;
+const markdown = (value) =>
+  markdownParser
+    .parse(String(value ?? ""))
+    .replace(KRAMDOWN_TARGET, '$1 target="_blank" rel="noopener noreferrer">$2</a>');
 const engine = new Liquid({
   root: "_includes",
   dynamicPartials: false,

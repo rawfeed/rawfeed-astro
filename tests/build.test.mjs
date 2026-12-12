@@ -37,3 +37,11 @@ test('credits Astro on pages using the shared footer', () => {
     assert.doesNotMatch(html, /theme for\s*<a[^>]*>Jekyll<\/a>/, file);
   }
 });
+
+test('opens kramdown {:target="_blank"} links in a new tab, in paragraphs and lists', () => {
+  assert.match(read('index.html'), /<a href="https:\/\/astro\.build" target="_blank" rel="noopener noreferrer">Astro<\/a>/);
+  assert.match(read('licenses/index.html'), /<a href="https:\/\/creativecommons\.org\/licenses\/by\/4\.0\/" target="_blank"/);
+  for (const file of fs.readdirSync('dist', { recursive: true }).filter(name => name.endsWith('.html'))) {
+    assert.doesNotMatch(read(file), /\{:target/, file);
+  }
+});
