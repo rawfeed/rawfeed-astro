@@ -1,10 +1,5 @@
 {%- unless include.panel -%}
-{%- assign posts_url = blog_url -%}
-{%- if index.layout == 'blog/index' or index.layout == 'blog' -%}
-  {%- assign posts_url = home_url -%}
-{%- endif -%}
 <nav class="subnav" aria-label="{{ navbar.menu.blog.title | default: 'weblog' | escape }}">
-  <a href="{{ posts_url }}">{{ navbar.menu.blog.subtitle | default: 'posts' | escape }}</a>
   {%- if blog.search.enable -%}
     <a id="blog-search__btn" href="{{ search_url }}"{% if page.layout == 'blog/index' %} aria-controls="blog-search" aria-expanded="false"{% endif %}>{{ navbar.menu.blog.search.title | default: 'search' | escape }}</a>
   {%- endif -%}

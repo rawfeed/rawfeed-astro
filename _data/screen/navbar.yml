@@ -34,7 +34,6 @@ navbar:
     blog:
       emoji: "📝"
       title: "weblog"
-      subtitle: "posts"
       search:
         emoji: "🔍"
         title: "search"
