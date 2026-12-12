@@ -12,7 +12,7 @@ toc:
 date: 2025-10-15 14:11:04 -0300
 ---
 
-> Note: This page create with command: `bundle exec rawfeed create:pixel`
+> Note: This page create with command: `npm run rawfeed -- create:pixel`
 
 Monkey D. Luffy (/ˈluːfi/ LOO-fee) (Japanese: モンキー・D・ルフィ, Hepburn: Monkī Dī Rufi; [ɾɯꜜɸiː]),
 also known as "Straw Hat" Luffy,[n 2] is a fictional character and the protagonist of the Japanese

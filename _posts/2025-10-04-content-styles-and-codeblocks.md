@@ -12,8 +12,8 @@ toc:
   enable: true
 ---
 
-> Note: This post create with command: `bundle exec rawfeed create:draft`
-> And then using the: `bundle exec rawfeed post:draft`
+> Note: This post create with command: `npm run rawfeed -- create:draft`
+> And then using the: `npm run rawfeed -- post:draft`
 
 # Theology (h1)
 

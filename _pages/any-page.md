@@ -13,7 +13,7 @@ toc:
 permalink: /any-page/
 ---
 
-> Note: This page create with command: `bundle exec rawfeed create:page`
+> Note: This page create with command: `npm run rawfeed -- create:page`
 
 # Theology (h1)
 

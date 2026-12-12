@@ -1,5 +1,5 @@
 /**
- * GOOGLE APPS SCRIPT - RAWFEED CONTACT FORM (v2)
+ * GOOGLE APPS SCRIPT - RAWFEED-ASTRO CONTACT FORM (v2)
  * Anti-robot: Google Cloud Fraud Defense (reCAPTCHA) or Cloudflare Turnstile
  * by William C. Canin
  *
