@@ -324,7 +324,7 @@ test("uses the same index and post item in the tag, category and archive pages",
   assert.equal(category.match(/class="blog-list__item/g).length, 2);
   assert.match(category, /class="posts_by_tag__title"[^>]*>\[&nbsp;codeblocks <small>\(2\)<\/small>&nbsp;\]</);
   assert.match(category, /class="menu-active" href="\/categories\/"/);
-  assert.match(file("dist/blog/tags/index.html"), /href="\/blog\/tags\/chart\/">chart<\/a> <small>\(2\)<\/small>/);
+  assert.match(file("dist/blog/tags/index.html"), /href="\/blog\/tags\/chart\/"><span class="term-index__hash"[^>]*>#<\/span><span class="term-index__name">chart<\/span><small>2<\/small><\/a>/);
   assert.match(file("dist/archive/index.html"), /href="#year-2025">2025<\/a> <small>\(\d+\)<\/small>/);
   for (const name of ["blog", "blog/tags/chart", "archive", "categories/codeblocks"]) {
     const html = file(`dist/${name}/index.html`);

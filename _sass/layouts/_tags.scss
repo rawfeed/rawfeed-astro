@@ -23,18 +23,6 @@
       margin: 0;
     }
   }
-
-  &__list {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 4px;
-
-    &__item {
-      margin-bottom: 8px;
-      @extend %tags-badge;
-    }
-  }
 }
 
 // Archive by year and by category (layout blog/archive)
@@ -138,5 +126,59 @@
 
   small {
     color: var(--text-muted-color);
+  }
+}
+
+// The tags page: each term is a small square tag, "#name | count", in the terminal style of the theme.
+.term-index--chips {
+  gap: 10px;
+
+  .term-index__link {
+    display: inline-flex;
+    align-items: stretch;
+    border: 1px solid var(--border-color);
+    color: var(--text-color);
+    text-decoration: none;
+    line-height: 1.9;
+
+    > span,
+    small {
+      color: inherit;
+    }
+
+    .term-index__hash {
+      padding-left: 9px;
+      color: var(--primary-color);
+    }
+
+    .term-index__name {
+      padding: 0 9px 0 2px;
+    }
+
+    small {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 2.4em;
+      padding: 0 7px;
+      border-left: 1px solid var(--border-color);
+      background: var(--code-block-header-color);
+      color: var(--text-muted-color);
+    }
+
+    // the same fill as the other links of the theme
+    &:hover,
+    &:focus-visible {
+      border-color: var(--primary-color);
+      background: var(--primary-color);
+      color: var(--bg-color);
+
+      .term-index__hash,
+      small {
+        border-color: var(--bg-color);
+        background: transparent;
+        color: var(--bg-color);
+      }
+    }
   }
 }

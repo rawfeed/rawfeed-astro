@@ -20,6 +20,6 @@ const title = or(v.blog.tags.title, 'tags');
 
   <div class="row">
     <h1 class="tags__title">[&nbsp;<Fragment set:html={title} />&nbsp;]</h1>
-    <TermIndex items={items} label={title} />
+    <TermIndex items={items} label={title} chips />
   </div>
 </div>
