@@ -35,6 +35,11 @@ layout:
   language:
     default: "en-US"
     available: ["en-us", "pt-br"]
+  # Accent color: links, buttons, the focus outline and the card hover. One hex value per theme.
+  colors:
+    accent:
+      light: "#9D272A"
+      dark: "#F2A99D"
 
 default:
   # Some compatible separators: ⨟∫⦁;⬨⬖︙︰𐄛🢝

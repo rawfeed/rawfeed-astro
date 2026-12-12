@@ -85,6 +85,15 @@ if (production()) {
 const fontSlug = String(settings.font?.style ?? '').split(',')[0].replaceAll("'", '').replaceAll('"', '')
   .trim().toLowerCase().replaceAll(' ', '-');
 const bundledFont = ['ubuntu', 'inconsolata', 'jetbrains-mono', 'roboto-mono', 'open-sans', 'suse-mono'].includes(fontSlug);
+// _data/generic.yml -> layout.colors.accent: overrides --primary-color of each theme. Without a
+// valid value, the theme files of _sass/theme keep their own color.
+const hexColor = value => /^#[0-9a-f]{3,8}$/i.test(String(value ?? '').trim()) ? String(value).trim() : null;
+const accentLight = hexColor(generic.layout?.colors?.accent?.light);
+const accentDark = hexColor(generic.layout?.colors?.accent?.dark);
+const accentStyle = accentLight || accentDark
+  ? (accentLight ? `:root[data-theme="light"]{--primary-color:${accentLight}}` : '') +
+    (accentDark ? `:root[data-theme="dark"]{--primary-color:${accentDark}}` : '')
+  : '';
 const customCss = site.static_files.some(file => file.path === '/assets/css/custom.css');
 const jsonFeed = generic.feeds?.json === true &&
   relative(generic.feeds.languages === true && v.multilang ? `/feed/${v.lang}.json` : '/feed.json');
@@ -151,6 +160,7 @@ const analyticsJson = JSON.stringify(stats.items);
   <script is:inline src={relative('/assets/js/theme_load.js')}></script>
 
   <link rel="stylesheet" href={relative('/assets/css/style.css')}>
+  {accentStyle && <style set:html={accentStyle} />}
   {customCss && <link rel="stylesheet" href={relative('/assets/css/custom.css')}>}
 
   <link rel="alternate" type="application/atom+xml" title={siteTitle} href={v.feedUrl}>

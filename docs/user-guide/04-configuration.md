@@ -10,6 +10,8 @@ In `_data/generic.yml`, `layout.language.default` sets the language used by file
 
 `theme.default` in `_data/generic.yml` sets the theme for visitors who have not chosen one with the theme button: `auto` (the default) follows the visitor's system preference, `light` or `dark` always starts with that theme. A visitor's choice is kept in their browser and wins over this setting.
 
+In `_data/generic.yml`, `layout.colors.accent` sets the accent color of each theme (`light` and `dark`, as hex values): links, buttons, the focus outline and the card hover.
+
 In `_data/screen/blog.yml`, `blog.list.description` and `blog.list.tags` show each post's `description` and tags below its title in the post lists: the blog, the tag pages, the archive and the categories. Set either to `false` to hide it.
 
 The tags page and the categories page (`_pages/categories.md`) list each term with its number of posts; each term has a page of its own with its posts, such as `/blog/categories/<name>/`. The archive page (`_pages/archive.md`) lists the years on top and the posts of each year below.

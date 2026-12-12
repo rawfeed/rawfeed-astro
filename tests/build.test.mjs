@@ -110,3 +110,8 @@ test('the archive hangs the years and their posts from a tree', () => {
   const archive = read('blog/archive/index.html');
   assert.match(archive, /<div class="archive__tree">\s*<section class="archive__year">\s*<h2 class="archive__group" id="year-\d{4}">/);
 });
+
+test('draws the accent color of each theme from layout.colors', () => {
+  const html = read('index.html');
+  assert.match(html, /<style>:root\[data-theme="light"\]\{--primary-color:#9D272A\}:root\[data-theme="dark"\]\{--primary-color:#F2A99D\}<\/style>/);
+});
