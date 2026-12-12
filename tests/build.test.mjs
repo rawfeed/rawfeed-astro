@@ -104,3 +104,9 @@ test('draws the chart include as a canvas, not as text', () => {
     assert.doesNotMatch(html, /&lt;canvas/, page);
   }
 });
+
+test('the archive hangs the years and their posts from a tree', () => {
+  if (!fs.existsSync('dist/blog/archive/index.html')) return; // the archive page is optional
+  const archive = read('blog/archive/index.html');
+  assert.match(archive, /<div class="archive__tree">\s*<section class="archive__year">\s*<h2 class="archive__group" id="year-\d{4}">/);
+});

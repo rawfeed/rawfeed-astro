@@ -57,19 +57,70 @@
     list-style: none !important;
   }
 
-  &__list {
-    padding-left: 0;
+  // The years hang from one vertical line, each with a short branch to its heading.
+  &__tree {
+    --tree-step: 28px;
+    --tree-gap: 10px; // between the end of a branch and the year
+    --tree-row: 1.6rem; // height of a year heading: the branch leaves from its middle
+    margin-left: 0.75rem; // same inset as the title and the index above
+    width: 100%;
+
+    @media (max-width: 630px) {
+      --tree-step: 18px;
+      --tree-gap: 6px;
+    }
+  }
+
+  &__year {
+    position: relative;
+    padding: 0 0 0 var(--tree-step);
+
+    // the trunk
+    &::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      border-left: 1px solid var(--border-color);
+    }
+
+    &:not(:last-child) {
+      padding-bottom: 28px;
+    }
+
+    &:first-child::before {
+      top: calc(var(--tree-row) / 2);
+    }
   }
 
   &__group {
+    position: relative;
     font-size: 1rem !important;
     font-weight: bold;
-    margin: 24px 0 10px 0 !important;
+    line-height: var(--tree-row) !important;
+    margin: 0 0 8px !important;
+
+    // the branch
+    &::before {
+      content: "";
+      position: absolute;
+      top: calc(var(--tree-row) / 2 - 0.5px);
+      left: calc(-1 * var(--tree-step));
+      width: calc(var(--tree-step) - var(--tree-gap));
+      border-top: 1px solid var(--border-color);
+    }
 
     small {
       font-weight: normal;
       color: var(--text-muted-color);
     }
+  }
+
+  &__list {
+    margin: 0;
+    padding-left: var(--tree-step) !important;
+    text-align: left; // the text styles justify, which spreads a short line of a title
   }
 }
 

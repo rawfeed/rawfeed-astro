@@ -41,13 +41,19 @@ if (byCategory) {
       href: byCategory ? relative(page.url + slug(group.name) + '/') : '#' + group.id,
       count: group.posts.length,
     }))} />
-    {!byCategory && groups.map(group => <>
-      <h2 class="archive__group" id={group.id}>{group.name} <small>({group.posts.length})</small></h2>
-      <ul class="blog-list archive__list">
-        {group.posts.map(post => (
-          <PostItem page={page} post={post} />
+    {!byCategory && (
+      <div class="archive__tree">
+        {groups.map(group => (
+          <section class="archive__year">
+            <h2 class="archive__group" id={group.id}>{group.name} <small>({group.posts.length})</small></h2>
+            <ul class="blog-list archive__list">
+              {group.posts.map(post => (
+                <PostItem page={page} post={post} />
+              ))}
+            </ul>
+          </section>
         ))}
-      </ul>
-    </>)}
+      </div>
+    )}
   </div>
 </div>
