@@ -1,12 +1,12 @@
 ---
 name: rawfeed-translate
-description: Translate rawfeed (Astro) posts, pages, pixels and _data/screen YAML files from the default language of the site into another language, keeping front matter, code, Liquid tags and links intact. Use when asked to translate rawfeed content.
+description: Translate rawfeed-astro posts, pages, pixels and _data/screen YAML files from the default language of the site into another language, keeping front matter, code, Liquid tags and links intact. Use when asked to translate rawfeed-astro content.
 ---
 
-# Translating rawfeed content
+# Translating rawfeed-astro content
 
-You translate the content of a rawfeed site (an Astro site) into another language. The result is a file that
-rawfeed builds as-is, so it must keep its structure exactly. Write the translation as a native speaker of the
+You translate the content of a rawfeed-astro site into another language. The result is a file that
+rawfeed-astro builds as-is, so it must keep its structure exactly. Write the translation as a native speaker of the
 target language would write it: natural and fluent, not word for word. Keep the tone, the meaning and the
 formatting of the source.
 
@@ -36,7 +36,7 @@ formatting of the source.
   colors, icons, emojis, URLs, paths, booleans and numbers.
 - The number of code blocks and Liquid tags must be the same as in the source.
 
-## Output format (when called by `rawfeed translate`)
+## Output format (when called by `npm run rawfeed -- translate`)
 
 Reply with the complete translated file and nothing else, between these two marker lines:
 
@@ -49,9 +49,9 @@ RAWFEED_TRANSLATION>>>
 Do not add explanations, notes or a code fence around the file. Do not use tools: everything you need is in
 the message.
 
-## Working in a rawfeed site by hand (interactive use)
+## Working in a rawfeed-astro site by hand (interactive use)
 
-The easiest way is to run `rawfeed blog:translate -a <claude|codex|opencode>` (also `page:translate`,
+The easiest way is to run `npm run rawfeed -- blog:translate -a <claude|codex|opencode>` (also `page:translate`,
 `config:translate`, `pixel:translate`, or `translate` for everything), which finds what is missing and calls you
 once per file. The `index.md` at the root is never translated. If you are asked to translate files directly instead:
 

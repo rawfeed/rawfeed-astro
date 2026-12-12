@@ -24,7 +24,7 @@ test("creates an independent site and manages its content and settings", () => {
     const output = run(root, ["post:draft"], "2\n");
     assert.match(output, /astro-fixture/);
     assert.match(
-      run(root, ["list:posts", "--date=2026-01-02"]),
+      run(root, ["post:list", "--date=2026-01-02"]),
       /Astro fixture/,
     );
     run(root, ["create:page"], "Example Page\n");
@@ -39,7 +39,7 @@ test("creates an independent site and manages its content and settings", () => {
     run(root, ["pixels:disable"]);
     run(root, ["lang:add", "es"]);
     assert.ok(fs.existsSync(path.join(root, "_pages/es/blog/tags/index.md")));
-    assert.match(run(root, ["blog:translate", "-l", "es", "-n"]), /_posts\/es/);
+    assert.match(run(root, ["blog:translate", "-l", "es", "-n"]), /es - [\s\S]*missing/);
     const bin = path.join(root, "test-bin");
     fs.mkdirSync(bin);
     const mock = path.join(bin, "claude");
@@ -47,8 +47,9 @@ test("creates an independent site and manages its content and settings", () => {
       mock,
       "#!/usr/bin/env node\n" +
         "import fs from 'node:fs';const prompt=fs.readFileSync(0,'utf8');" +
-        "const source=prompt.split('Return only the complete file.\\n').pop();" +
-        "process.stdout.write(source.replace(/^title:.*$/m,'title: Prueba'));",
+        "if(process.argv[2]==='auth'){console.log('{\\\"loggedIn\\\":true}');process.exit(0)}" +
+        "const source=prompt.split('<<<SOURCE\\n').pop().split('\\nSOURCE>>>')[0];" +
+        "console.log('<<<RAWFEED_TRANSLATION\\n'+source.replace(/^title:.*$/m,'title: Prueba')+'\\nRAWFEED_TRANSLATION>>>');",
       { mode: 0o755 },
     );
     const mockEnv = { PATH: bin + path.delimiter + process.env.PATH };
@@ -71,9 +72,9 @@ test("creates an independent site and manages its content and settings", () => {
       ),
       /ref: "astro-fixture"/,
     );
-    assert.equal(
+    assert.match(
       run(root, ["blog:translate", "-l", "es", "-n", "-i", ignored]),
-      "",
+      /Nothing to translate/,
     );
     const before = fs.readFileSync(target, "utf8");
     fs.appendFileSync(
@@ -131,4 +132,135 @@ test("creates an independent site and manages its content and settings", () => {
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
+});
+
+test("shows help for every command", () => {
+  const cli = (...args) =>
+    spawnSync(process.execPath, ["scripts/rawfeed.mjs", ...args], {
+      encoding: "utf8",
+    });
+  const help = (...args) => {
+    const result = cli(...args);
+    assert.equal(result.status, 0, args.join(" ") + ": " + result.stderr);
+    return result.stdout;
+  };
+  const expected = help("help", "blog:translate");
+  assert.match(expected, /Usage: npm run rawfeed -- blog:translate \[options\]/);
+  assert.match(expected, /--dry-run/);
+  assert.equal(help("blog:translate", "--help"), expected);
+  assert.equal(help("blog:translate", "help"), expected);
+  assert.match(help(), /Translation:/);
+  assert.match(help("help", "lang:rm"), /npm run rawfeed -- lang:rm \[options\] <code>/);
+  assert.match(help("-v"), /^rawfeed-astro \d/);
+  assert.equal(help("version"), help("-v"));
+  // Every command runs as "npm run rawfeed --"; only Astro's usual scripts remain.
+  const { scripts } = JSON.parse(fs.readFileSync("package.json", "utf8"));
+  assert.deepEqual(Object.keys(scripts).sort(), [
+    "build",
+    "dev",
+    "preview",
+    "rawfeed",
+    "serve",
+    "test",
+  ]);
+  const unknown = cli("blog:translate", "--nope");
+  assert.equal(unknown.status, 1);
+  assert.match(unknown.stderr, /unknown option/);
+  assert.equal(cli("blog:translate", "es").status, 1);
+});
+
+// A copy of the site, a way to run the CLI in it and fake AI agents on the PATH.
+function site(t) {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "rawfeed-cli-"));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const cli = path.resolve("scripts/rawfeed.mjs");
+  const bin = path.join(root, "test-bin");
+  const run = (args, { input, cwd = root, status = 0 } = {}) => {
+    const result = spawnSync(process.execPath, [cli, ...args], {
+      cwd,
+      input,
+      encoding: "utf8",
+      env: {
+        ...process.env,
+        ANTHROPIC_API_KEY: "test",
+        PATH: bin + path.delimiter + process.env.PATH,
+      },
+    });
+    assert.equal(
+      result.status,
+      status,
+      args.join(" ") + "\n" + result.stdout + result.stderr,
+    );
+    return result.stdout + result.stderr;
+  };
+  run(["new", root], { cwd: process.cwd() });
+  fs.mkdirSync(bin, { recursive: true });
+  const agent = (name, script) =>
+    fs.writeFileSync(path.join(bin, name), "#!/bin/sh\n" + script + "\n", {
+      mode: 0o755,
+    });
+  const file = (name) => fs.readFileSync(path.join(root, name), "utf8");
+  return { root, run, agent, file };
+}
+
+test("shows the AI agents and their models with the ai command", (t) => {
+  const { run, agent } = site(t);
+  agent("claude", "exit 0");
+  const output = run(["ai", "-a", "claude", "-lm"]);
+  assert.match(output, /Models of Claude Code/);
+  assert.match(output, /\* haiku {2}fastest/);
+  assert.equal(run(["ai", "--agent", "claude", "--list-models"]), output);
+  // What the script receives from "npm run rawfeed ai -a claude -lm".
+  assert.equal(run(["ai", "claude"]), output);
+  assert.match(run(["ai", "status"]), /AI agents for translation/);
+  assert.match(run(["ai"]), /npm run rawfeed ai -a codex -lm/);
+  assert.equal(run(["ai", "help"]), run(["help", "ai"]));
+  assert.match(run(["ai", "nope"], { status: 1 }), /ai status/);
+  assert.match(run(["ai", "-a", "nope", "-lm"], { status: 1 }), /Unknown AI agent/);
+  assert.match(run(["ai", "-lm"], { status: 1 }), /Choose the AI agent/);
+  for (const removed of [["ai:models"], ["ai:status"], ["-a", "claude", "-lm"]])
+    run(removed, { status: 1 });
+  assert.match(run(["create"], { status: 1 }), /create needs a task/);
+});
+
+test("switches sections off in every language", (t) => {
+  const { run, file } = site(t);
+  run(["lang:add", "pt_BR"]);
+  run(["lang:add", "es"]);
+  assert.match(run(["blog:disable"]), /Blog disabled successfully/);
+  run(["pixels:disable"]);
+  for (const page of ["blog/index.md", "_pages/es/blog/index.md"])
+    assert.match(file(page), /published: false/, page);
+  assert.match(file("_pages/es/pixels/index.md"), /published: false/);
+  assert.match(run(["lang:rm", "es"], { input: "n\n" }), /Canceled/);
+  assert.match(run(["lang:rm", "es", "-y"]), /Removed _pages\/es\//);
+  assert.match(run(["lang:rm", "es"]), /nothing of es/);
+  assert.match(run(["post:list"]), /Blog Posts List/);
+});
+
+test("stops translating when the agent quota is spent", (t) => {
+  const { run, agent } = site(t);
+  run(["lang:add", "es"]);
+  agent("claude", "echo 'usage limit reached' >&2; exit 1");
+  const output = run(["blog:translate", "-a", "claude", "-l", "es", "-y"], {
+    status: 2,
+  });
+  assert.match(output, /usage limit reached/);
+  assert.match(output, /left untranslated/);
+});
+
+test("checks the site, writes headers and backs it up", (t) => {
+  const { root, run, file } = site(t);
+  assert.match(run(["doctor"]), /\[ok\] robots|0 error\(s\)/);
+  assert.match(run(["headers"]), /COEP is not set/);
+  assert.match(file("headers/netlify/_headers"), /Generated by/);
+  assert.match(run(["headers"], { status: 1 }), /already exists/);
+  assert.match(run(["headers", "-f", "-t", "x"], { status: 1 }), /unknown target/);
+  fs.symlinkSync("/etc/hostname", path.join(root, "assets", "link"));
+  assert.match(run(["backup", "-a", "/etc"]), /must be inside the project/);
+  assert.match(run(["backup", "-d", "missing"], { status: 1 }), /does not exist/);
+  assert.match(run(["clean"], { status: 1 }), /Missing argument/);
+  assert.match(run(["clean", "--all"]), /No items to clean/);
+  const empty = path.join(root, "test-bin");
+  assert.match(run(["doctor"], { cwd: empty, status: 1 }), /_config\.yml not found/);
 });
