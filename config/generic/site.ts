@@ -1,5 +1,5 @@
 // Site identity, addresses, feeds and lists.
-import type { SiteConfig } from './types.ts';
+import type { SiteConfig } from '../types.ts';
 
 export const siteConfig: SiteConfig = {
   // [ important!!! ] the base hostname and protocol of your site, e.g. "https://example.com"

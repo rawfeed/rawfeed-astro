@@ -211,7 +211,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
 
-  /* heading anchors (heading_anchors in config/markdown.ts)
+  /* heading anchors (heading_anchors in config/generic/markdown.ts)
   --------------------------------------------------------------------------------------------------
   */
   if (document.body.dataset.headingAnchors) {

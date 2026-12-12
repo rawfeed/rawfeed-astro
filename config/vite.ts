@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import path from 'node:path';
 import type { HmrContext, ViteDevServer } from 'vite';
-import { siteConfig } from './site.ts';
+import { siteConfig } from './generic/site.ts';
 
 // Content types for files in pub/. Text files (and anything unknown) are sent as text/plain so a
 // browser shows them raw, like Jekyll does.

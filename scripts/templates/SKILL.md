@@ -55,7 +55,7 @@ The easiest way is to run `npm run rawfeed -- blog:translate -a <claude|codex|op
 `config:translate`, `pixel:translate`, or `translate` for everything), which finds what is missing and calls you
 once per file. The `index.md` at the root is never translated. If you are asked to translate files directly instead:
 
-- The default language is `language.default` in `config/i18n.ts`. Its files are at the root:
+- The default language is `language.default` in `config/generic/i18n.ts`. Its files are at the root:
   `_posts/`, `_pages/`, `_pixels/`, `index.md`, `_data/screen/`. The other languages are listed in
   `config/state.json` (`languages`); their files live in a folder named after the code, for example
   `_posts/pt-br/`, `_pages/pt-br/`, `_pixels/pt-br/` and `_data/screen/pt-br/`.

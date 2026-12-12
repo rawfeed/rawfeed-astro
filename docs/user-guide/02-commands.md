@@ -30,7 +30,7 @@ Unknown options and extra arguments are errors, except for `serve`, `build`, and
 
 `backup` writes to `tmp/`. With `-d`, it writes to another folder, which must already exist. `-a` adds a path inside the project and can be repeated; paths outside the project are skipped. Symbolic links are not included. The `zip` executable is required.
 
-`doctor` checks `url` and `base` in `config/site.ts`, `robots.txt`, the sitemap, internal links, the contact form, comments, and analytics. It warns when a `_config.yml` is still present, because that file is no longer read. Internal links are checked in `dist/`, so run `build` first. It exits with status 1 when it finds errors.
+`doctor` checks `url` and `base` in `config/generic/site.ts`, `robots.txt`, the sitemap, internal links, the contact form, comments, and analytics. It warns when a `_config.yml` is still present, because that file is no longer read. Internal links are checked in `dist/`, so run `build` first. It exits with status 1 when it finds errors.
 
 ### Headers
 

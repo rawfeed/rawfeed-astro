@@ -18,7 +18,7 @@ const author = or(page.author, v.author);
 const translations = v.langList.filter(item => item.code !== v.lang && page.translations?.[item.code]);
 const defaultTranslation = v.lang === v.i18n.default ? page.url : page.translations?.[v.i18n.default];
 
-// Social image: `image:` in the front matter, then `seo.image` in config/site.ts.
+// Social image: `image:` in the front matter, then `seo.image` in config/generic/site.ts.
 const image = String(or(page.image, generic.seo?.image) ?? '').trim();
 const socialImage = image && (image.includes('://') ? image : absolute(image));
 const isPost = page.layout === 'blog/post';
@@ -85,7 +85,7 @@ if (production()) {
 const fontSlug = String(settings.font?.style ?? '').split(',')[0].replaceAll("'", '').replaceAll('"', '')
   .trim().toLowerCase().replaceAll(' ', '-');
 const bundledFont = ['ubuntu', 'inconsolata', 'jetbrains-mono', 'roboto-mono', 'open-sans', 'suse-mono'].includes(fontSlug);
-// config/theme.ts -> colors.accent: overrides --primary-color of each theme. Without a
+// config/generic/theme.ts -> colors.accent: overrides --primary-color of each theme. Without a
 // valid value, the theme files of _sass/theme keep their own color.
 const hexColor = value => /^#[0-9a-f]{3,8}$/i.test(String(value ?? '').trim()) ? String(value).trim() : null;
 const accentLight = hexColor(generic.layout?.colors?.accent?.light);

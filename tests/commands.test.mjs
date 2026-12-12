@@ -278,10 +278,10 @@ test("checks the site, writes headers and backs it up", (t) => {
 test("reads url, base and the sections from config/", (t) => {
   const { root, run, file } = site(t);
   fs.symlinkSync(path.resolve("node_modules"), path.join(root, "node_modules"), "junction");
-  const settings = path.join(root, "config/site.ts");
+  const settings = path.join(root, "config/generic/site.ts");
   fs.writeFileSync(
     settings,
-    file("config/site.ts")
+    file("config/generic/site.ts")
       .replace("  url: '',", "  url: 'https://example.com',")
       .replace("  base: '',", "  base: '/sub',"),
   );

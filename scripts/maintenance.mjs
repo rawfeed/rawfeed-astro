@@ -100,7 +100,7 @@ function checkUrls({ siteConfig }, add) {
   const url = text(siteConfig.url);
   const baseurl = text(siteConfig.base);
   if (!url)
-    add("warn", "url", "url is empty in config/site.ts: canonical links, social previews and the robots.txt Sitemap line need it (e.g. https://example.com)");
+    add("warn", "url", "url is empty in config/generic/site.ts: canonical links, social previews and the robots.txt Sitemap line need it (e.g. https://example.com)");
   else if (!/^https?:\/\/[^/\s]+$/.test(url))
     add("error", "url", `url "${url}" must be a scheme and host with no path or trailing slash (e.g. https://example.com)`);
   else if (url.startsWith("http://") && !/^http:\/\/(localhost|127\.0\.0\.1)/.test(url))

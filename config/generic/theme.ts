@@ -1,5 +1,5 @@
 // Look of the theme.
-import type { ThemeConfig } from './types.ts';
+import type { ThemeConfig } from '../types.ts';
 
 export const themeConfig: ThemeConfig = {
   // Theme of a visitor who has not chosen one with the theme button. "auto": the visitor's system

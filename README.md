@@ -13,11 +13,11 @@ npm run preview
 
 Use Node.js 22.23.4 or newer. Builds are written to `dist/`. Run `npm run serve` to start the Astro development server on port 4321.
 
-Edit the home page in `index.md`, posts in `_posts/`, pages in `_pages/`, and pixels in `_pixels/`. Drafts in `_drafts/` are available during development. Configure the production URL and base path in `config/site.ts`, and appearance, languages, and integrations in `config/`. See [Configuration](docs/user-guide/04-configuration.md).
+Edit the home page in `index.md`, posts in `_posts/`, pages in `_pages/`, and pixels in `_pixels/`. Drafts in `_drafts/` are available during development. Configure the production URL and base path in `config/generic/site.ts`, and appearance, languages, and integrations in `config/`. See [Configuration](docs/user-guide/04-configuration.md).
 
 The site reads rawfeed-astro YAML front matter and Markdown files directly. Liquid in layouts and helpers is rendered during the build. Put public directory listings and files in `pub/`.
 
-Deploy the contents of `dist/` to a static hosting service. Set `url` in `config/site.ts` to the production origin to generate absolute URLs in the sitemap and feeds.
+Deploy the contents of `dist/` to a static hosting service. Set `url` in `config/generic/site.ts` to the production origin to generate absolute URLs in the sitemap and feeds.
 
 ## Local commands
 

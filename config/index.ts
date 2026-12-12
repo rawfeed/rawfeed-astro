@@ -2,10 +2,10 @@
 import state from './state.json' with { type: 'json' };
 
 export { state };
-export { siteConfig } from './site.ts';
-export { i18n, language } from './i18n.ts';
+export { siteConfig } from './generic/site.ts';
+export { i18n, language } from './generic/i18n.ts';
 export { integrations, services } from './integrations.ts';
-export { markdownConfig } from './markdown.ts';
-export { themeConfig } from './theme.ts';
+export { markdownConfig } from './generic/markdown.ts';
+export { themeConfig } from './generic/theme.ts';
 export { contentReload } from './vite.ts';
 export type * from './types.ts';

@@ -3,8 +3,8 @@
 // (/pt-br/...) and the header shows a language selector. The list is in config/state.json: add one
 // with `npm run rawfeed -- lang:add pt-br`.
 import type { AstroUserConfig } from 'astro';
-import state from './state.json' with { type: 'json' };
-import type { Language, LanguageConfig } from './types.ts';
+import state from '../state.json' with { type: 'json' };
+import type { Language, LanguageConfig } from '../types.ts';
 
 export const language: LanguageConfig = {
   default: 'en-US',
