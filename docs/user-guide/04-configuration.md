@@ -17,7 +17,7 @@ The settings of the site live in `config/`. Edit the `.ts` files by hand. `confi
 
 In `config/generic/site.ts`, set `url` to the site's origin, such as `https://example.com`, and `base` to a subpath such as `/blog` when needed. These settings affect asset paths, canonical URLs, feeds, and the sitemap.
 
-In `config/generic/i18n.ts`, `language.default` sets the language used by files at the root. The other languages are listed in `languages` in `config/state.json`, and each one gets its own folders and URL prefix. Add or remove one with `lang:add` and `lang:rm`. Interface text lives in `_data/screen/*.yml`, with per-language overrides in `_data/screen/<code>/`.
+In `config/generic/i18n.ts`, `language.default` sets the language used by files at the root. The other languages are listed in `languages` in `config/state.json`, and each one gets its own folders and URL prefix. Add or remove one with `lang:add` and `lang:rm`. Interface text lives in `config/screen/*.ts`, with per-language overrides in `config/screen/<code>/`.
 
 ## Appearance and integrations
 
@@ -25,13 +25,13 @@ In `config/generic/i18n.ts`, `language.default` sets the language used by files 
 
 In `config/generic/theme.ts`, `colors.accent.light` and `colors.accent.dark` set the accent color of each theme (hex values): links, buttons, the focus outline and the card hover. Fonts, width, rounding and the separator are in `default`, in the same file.
 
-In `_data/screen/blog.yml`, `blog.list.description` and `blog.list.tags` show each post's `description` and tags below its title in the post lists: the blog, the tag pages, the archive and the categories. Set either to `false` to hide it.
+In `config/screen/blog.ts`, `blog.list.description` and `blog.list.tags` show each post's `description` and tags below its title in the post lists: the blog, the tag pages, the archive and the categories. Set either to `false` to hide it.
 
 The tags page and the categories page (`_pages/categories.md`) list each term with its number of posts; each term has a page of its own with its posts, such as `/blog/categories/<name>/`. The archive page (`_pages/archive.md`) lists the years on top and the posts of each year below.
 
-Navigation is in `_data/screen/navbar.yml`. Sass is in `_sass/`, and browser behavior is in `assets/js/`.
+Navigation is in `config/screen/navbar.ts`. Sass is in `_sass/`, and browser behavior is in `assets/js/`.
 
-Configure search and comments in `_data/screen/blog.yml`, and cookie consent in `_data/screen/footer.yml`. Contact form, CAPTCHA, analytics and CSP are in `services` in `config/integrations.ts`: `services.captcha`, `services.google`, `services.plausible`, `services.umami`, `services.goatcounter` and `services.csp`. Fill in the credentials for any integration before publishing. `npm run rawfeed -- doctor` reports incomplete settings.
+Configure search and comments in `config/screen/blog.ts`, and cookie consent in `config/screen/footer.ts`. Contact form, CAPTCHA, analytics and CSP are in `services` in `config/integrations.ts`: `services.captcha`, `services.google`, `services.plausible`, `services.umami`, `services.goatcounter` and `services.csp`. Fill in the credentials for any integration before publishing. `npm run rawfeed -- doctor` reports incomplete settings.
 
 The Markdown alerts and heading anchors are in `config/generic/markdown.ts`.
 
@@ -39,9 +39,9 @@ The Markdown alerts and heading anchors are in `config/generic/markdown.ts`.
 
 In `config/generic/site.ts`, `feeds` sets the Atom feed path and the extra feeds (JSON, per-language, and per-tag), `permalinks` the addresses of posts and pixels, `tags` the tag pages, and `pagination` the pagination. Whether the blog and the pixels are shown is set with `blog:enable`, `blog:disable`, `pixels:enable` and `pixels:disable`, which write `config/state.json`. Run `npm run rawfeed -- build --destination output` to choose another output directory.
 
-## Upgrading from `_config.yml` and `_data/generic.yml`
+## Upgrading from `_config.yml` and `_data/`
 
-`_config.yml`, `_data/generic.yml` and `_data/screen/head.yml` are no longer read, and there is no automatic migration. Move the values by hand into `config/`. `npm run rawfeed -- doctor` warns while `_config.yml` is present.
+`_config.yml` and the `_data/` folder (`_data/generic.yml`, `_data/screen/*.yml` and their language folders) are no longer read, and there is no automatic migration. Move the values by hand into `config/`. `npm run rawfeed -- doctor` warns while `_config.yml` is present.
 
 | Old key | New key |
 | --- | --- |
@@ -63,5 +63,7 @@ In `config/generic/site.ts`, `feeds` sets the Atom feed path and the extra feeds
 | `_data/generic.yml` `theme.default` | `theme.default` in `config/generic/theme.ts` |
 | `_data/generic.yml` `content.github_alerts`, `content.heading_anchors` | `github_alerts` and `heading_anchors` in `config/generic/markdown.ts` |
 | `_data/screen/head.yml` `head` | `services` in `config/integrations.ts` (`csp`, `google`, `plausible`, `umami`, `goatcounter`, `captcha` keep their names) |
+| `_data/screen/<name>.yml` | `config/screen/<name>.ts` (the same keys, as `export default { ... };`) |
+| `_data/screen/<code>/` | `config/screen/<code>/` |
 
-A language can still override these settings with `_data/screen/<code>/generic.yml` or `_data/screen/<code>/head.yml`, using the key shapes of those files.
+A language can still override these settings with `config/screen/<code>/generic.ts` or `config/screen/<code>/head.ts`, using the key shapes of the old files, as default exports.

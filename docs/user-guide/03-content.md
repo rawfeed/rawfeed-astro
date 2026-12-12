@@ -9,7 +9,7 @@ The project reads the rawfeed-astro content structure directly.
 | Drafts | `_drafts/` |
 | Pages | `_pages/` |
 | Pixels | `_pixels/` |
-| Interface data | `_data/screen/` |
+| Interface data | `config/screen/` |
 | Settings | `config/` (see [Configuration](04-configuration.md)) |
 
 Markdown files use YAML front matter. Posts need a date prefix in their filename. Set `published: false` to hide a page. Connect translations by giving their front matter the same `ref` value. Additional language content lives in folders such as `_posts/pt-br/`.
@@ -28,4 +28,4 @@ Markdown supports code blocks and rawfeed-astro helpers in `_includes/markdown/`
 - Video files (`.mp4`, `.webm`, `.ogg`, `.mov`, ...), on your site or elsewhere, play in the browser's player.
 - Other pages show a player only if their host is in `services.csp['frame-src']` (`config/integrations.ts`); give the embed address of that service. Otherwise they become a link.
 
-In production, the Content-Security-Policy in `services.csp` must allow the host: `frame-src` for players and `media-src` for video files. A language with its own `_data/screen/<code>/head.yml` needs the Vimeo and Dailymotion hosts and the `media-src` list added to it.
+In production, the Content-Security-Policy in `services.csp` must allow the host: `frame-src` for players and `media-src` for video files. A language with its own `config/screen/<code>/head.ts` needs the Vimeo and Dailymotion hosts and the `media-src` list added to it.
