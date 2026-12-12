@@ -182,3 +182,85 @@
     }
   }
 }
+
+// The categories page: each category is a directory of one tree, "name/ ····· count". The whole
+// row is the link.
+.term-index--tree {
+  --branch: 26px; // length of the line from the trunk to a name
+  flex-direction: column;
+  flex-wrap: nowrap;
+  gap: 0;
+  max-width: 34rem;
+
+  .term-index__item {
+    position: relative;
+    padding-left: var(--branch);
+    margin: 0;
+
+    // the trunk
+    &::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      border-left: 1px solid var(--border-color);
+    }
+
+    // the branch
+    &::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 0;
+      width: calc(var(--branch) - 8px);
+      border-top: 1px solid var(--border-color);
+    }
+
+    // the trunk ends at the last branch
+    &:last-child::before {
+      bottom: 50%;
+    }
+  }
+
+  .term-index__link {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 0;
+    color: var(--text-color);
+    text-decoration: none;
+
+    .term-index__name {
+      padding: 0 4px;
+      color: var(--primary-color);
+      overflow-wrap: anywhere;
+    }
+
+    .term-index__leader {
+      flex: 1;
+      min-width: 24px;
+      border-bottom: 1px dotted var(--border-color);
+    }
+
+    small {
+      color: var(--text-muted-color);
+    }
+
+    // the name fills like the other links of the theme, and its line follows
+    &:hover,
+    &:focus-visible {
+      background: transparent;
+      color: var(--text-color);
+
+      .term-index__name {
+        background: var(--primary-color);
+        color: var(--bg-color);
+      }
+
+      .term-index__leader {
+        border-color: var(--primary-color);
+      }
+    }
+  }
+}

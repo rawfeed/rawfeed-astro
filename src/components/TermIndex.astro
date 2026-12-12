@@ -1,13 +1,17 @@
 ---
 // The index at the top of the tags, categories and archive pages: each term and its number of posts.
-// `chips` draws each term as a "#name | count" tag that is a link as a whole.
-const { items, label, chips = false } = Astro.props;
+// variant "chips" (tags): each term is a "#name | count" tag.
+// variant "tree" (categories): each term is a directory hanging from a line, "name/ ····· count".
+// Without a variant (archive years): plain links.
+const { items, label, variant } = Astro.props;
 ---
-<ul class:list={['term-index', { 'term-index--chips': chips }]} aria-label={label}>
+<ul class:list={['term-index', variant && `term-index--${variant}`]} aria-label={label}>
   {items.map(item => (
     <li class="term-index__item">
-      {chips ? (
+      {variant === 'chips' ? (
         <a class="term-index__link" href={item.href}><span class="term-index__hash" aria-hidden="true">#</span><span class="term-index__name">{item.name}</span><small>{item.count}</small></a>
+      ) : variant === 'tree' ? (
+        <a class="term-index__link" href={item.href}><span class="term-index__name">{item.name}<span aria-hidden="true">/</span></span><span class="term-index__leader" aria-hidden="true"></span><small>{item.count}</small></a>
       ) : <>
         <a class="term-index__link" href={item.href}>{item.name}</a>{' '}<small>({item.count})</small>
       </>}

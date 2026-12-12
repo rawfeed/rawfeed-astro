@@ -36,7 +36,7 @@ if (byCategory) {
   <div class="row">
     <h1 class="archive__title">[&nbsp;<Fragment set:html={title} />&nbsp;]</h1>
     {groups.length === 0 && <p set:html={or(archive?.empty, 'No posts yet.')} />}
-    <TermIndex label={title} items={groups.map(group => ({
+    <TermIndex label={title} variant={byCategory ? 'tree' : undefined} items={groups.map(group => ({
       name: group.name,
       href: byCategory ? relative(page.url + slug(group.name) + '/') : '#' + group.id,
       count: group.posts.length,

@@ -318,7 +318,7 @@ test("uses the same index and post item in the tag, category and archive pages",
   run(["build"]);
   // The categories page lists the categories; each one has a page of its own.
   const categories = file("dist/categories/index.html");
-  assert.match(categories, /<a class="term-index__link" href="\/categories\/codeblocks\/">codeblocks<\/a> <small>\(2\)<\/small>/);
+  assert.match(categories, /<a class="term-index__link" href="\/categories\/codeblocks\/"><span class="term-index__name">codeblocks<span aria-hidden="true"[^>]*>\/<\/span><\/span><span class="term-index__leader" aria-hidden="true"[^>]*><\/span><small>2<\/small><\/a>/);
   assert.doesNotMatch(categories, /blog-list__item/);
   const category = file("dist/categories/codeblocks/index.html");
   assert.equal(category.match(/class="blog-list__item/g).length, 2);
