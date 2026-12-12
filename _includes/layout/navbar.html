@@ -32,7 +32,7 @@
     <span>[ <a href="{{ home_url }}">{{ navbar.menu.home.title | default: '/home' | escape }}</a> ]
       {%- if page.url == home_path or page.url == home_index_path %} ~
       {%- elsif page.layout == 'blog/index' %} ~/{{ weblog_title | escape }}
-      {%- else %} ~/{{ directory | remove_first: '/' | escape }}
+      {%- else %} ~/{%- if directory.size > 70 -%}{{ directory | slice: 0, 70 | escape }}...{%- else -%}{{ directory | escape }}{%- endif -%}
       {%- endif -%}
     </span>
     <div class="preferences">

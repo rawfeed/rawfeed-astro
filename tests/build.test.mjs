@@ -62,3 +62,7 @@ test('registers both dev server middlewares', async () => {
   for (const handle of used) handle(req, {}, () => {});
   assert.equal(req.url, '/rawfeed-dev-assets/js/default.js');
 });
+
+test('shows the page path in the navbar with its slashes', () => {
+  assert.match(read('blog/content-styles-and-codeblocks/index.html'), /~\/blog\/content-styles-and-codeblocks\//);
+});
