@@ -525,8 +525,8 @@ export async function translate(options, kinds = KINDS) {
     names[code] || NATIVE_NAMES[code] || NATIVE_NAMES[code.split("-")[0]] || code;
   if (!others.length)
     fail(
-      "There is no language to translate into: layout.language.available in _data/generic.yml " +
-        `has no language besides ${primary}. Add one with: ${CLI} lang:add <code>`,
+      "There is no language to translate into: the languages of config/state.json " +
+        `have nothing besides ${primary}. Add one with: ${CLI} lang:add <code>`,
     );
   let targets = others;
   if (options.lang) {

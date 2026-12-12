@@ -142,7 +142,7 @@ const BACKUP_FOLDERS = [
   "_includes",
   "blog",
   "pixels",
-  "_config.yml",
+  "config",
   "index.md",
   "404.html",
   "robots.txt",

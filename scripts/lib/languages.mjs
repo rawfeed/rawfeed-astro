@@ -3,15 +3,15 @@ import fs from "node:fs";
 import path from "node:path";
 import { CLI, confirm, fail, ok, paint, warn } from "./ui.mjs";
 import {
-  GENERIC,
   SECTION_PAGES,
-  editYaml,
+  STATE,
+  editState,
   languages,
   normalizeCode,
 } from "./project.mjs";
 
 const FOLDERS = ["_posts", "_pages", "_pixels", "_drafts"];
-const AVAILABLE = ["layout", "language", "available"];
+const setLanguages = (list) => editState((state) => (state.languages = list));
 
 function secondary(value, command, rootMessage) {
   const code = normalizeCode(value);
@@ -43,7 +43,7 @@ export function addLanguage(value) {
   const code = secondary(
     value,
     "lang:add",
-    " is the default language (layout.language.default): its files stay at the root.",
+    " is the default language (language.default in config/i18n.ts): its files stay at the root.",
   );
   for (const dir of FOLDERS) {
     const folder = path.join(dir, code);
@@ -64,11 +64,11 @@ export function addLanguage(value) {
     if (fs.existsSync(page)) copy(page, path.join("_pages", code, page));
   const { codes, available, primary } = languages();
   if (codes.includes(code) && available.length)
-    ok(`[*] ${code} is already in layout.language.available`);
+    ok(`[*] ${code} is already in the languages of ${STATE}`);
   else {
     const list = available.length ? available : [primary];
-    editYaml(GENERIC, [[AVAILABLE, [...list, code]]]);
-    ok(`[*] ${code} added to layout.language.available in ${GENERIC}`);
+    setLanguages([...list, code]);
+    ok(`[*] ${code} added to the languages of ${STATE}`);
   }
   warn(
     `[!] Translate the copied files in _pages/${code}/ and _data/screen/${code}/.`,
@@ -79,7 +79,7 @@ export async function removeLanguage(value, { yes }) {
   const code = secondary(
     value,
     "lang:rm",
-    " is the default language (layout.language.default): its files are at the root and are not removed.",
+    " is the default language (language.default in config/i18n.ts): its files are at the root and are not removed.",
   );
   const { others, available } = languages();
   const folders = [...FOLDERS, "_data/screen"]
@@ -96,7 +96,7 @@ export async function removeLanguage(value, { yes }) {
     console.log(`  - ${dir}/ (${count} file(s))`);
   }
   if (listed)
-    console.log(`  - ${code} from layout.language.available in ${GENERIC}`);
+    console.log(`  - ${code} from the languages of ${STATE}`);
   if (!(await confirm("\nDelete these files? This cannot be undone.", yes)))
     return warn("[!] Canceled.");
   for (const dir of folders) {
@@ -107,7 +107,7 @@ export async function removeLanguage(value, { yes }) {
     const kept = available.filter(
       (item) => normalizeCode(item?.code ?? item) !== code,
     );
-    editYaml(GENERIC, [[AVAILABLE, kept]]);
-    ok(`[*] ${code} removed from layout.language.available in ${GENERIC}`);
+    setLanguages(kept);
+    ok(`[*] ${code} removed from the languages of ${STATE}`);
   }
 }

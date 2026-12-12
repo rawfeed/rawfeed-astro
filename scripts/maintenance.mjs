@@ -3,6 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import YAML from "yaml";
 import { CLI, Fail, fail, info, ok, paint, warn } from "./lib/ui.mjs";
+import { CONFIG, loadConfig } from "./lib/project.mjs";
 
 function files(dir) {
   return fs.existsSync(dir)
@@ -95,21 +96,21 @@ function loadYaml(file) {
 }
 const text = (value) => String(value ?? "").trim();
 
-function checkUrls(config, add) {
-  const url = text(config.url);
-  const baseurl = text(config.baseurl);
+function checkUrls({ siteConfig }, add) {
+  const url = text(siteConfig.url);
+  const baseurl = text(siteConfig.base);
   if (!url)
-    add("warn", "url", "url is empty in _config.yml: canonical links, social previews and the robots.txt Sitemap line need it (e.g. https://example.com)");
+    add("warn", "url", "url is empty in config/site.ts: canonical links, social previews and the robots.txt Sitemap line need it (e.g. https://example.com)");
   else if (!/^https?:\/\/[^/\s]+$/.test(url))
     add("error", "url", `url "${url}" must be a scheme and host with no path or trailing slash (e.g. https://example.com)`);
   else if (url.startsWith("http://") && !/^http:\/\/(localhost|127\.0\.0\.1)/.test(url))
     add("warn", "url", "url uses http://; use https:// for a public site");
   else add("ok", "url", "url is " + url);
   if (!baseurl)
-    add("ok", "baseurl", "baseurl is empty (site at the root of the domain)");
+    add("ok", "base", "base is empty (site at the root of the domain)");
   else if (!/^\/[^/].*[^/]$|^\/[^/]$/.test(baseurl) || baseurl.includes(" "))
-    add("error", "baseurl", `baseurl "${baseurl}" must start with / and have no trailing slash (e.g. /my-site)`);
-  else add("ok", "baseurl", "baseurl is " + baseurl);
+    add("error", "base", `base "${baseurl}" must start with / and have no trailing slash (e.g. /my-site)`);
+  else add("ok", "base", "base is " + baseurl);
 }
 
 function checkRobots(root, add) {
@@ -135,7 +136,7 @@ async function checkLinks(root, config, add) {
   if (!fs.existsSync(path.join(site, "sitemap.xml")))
     add("warn", "sitemap", "dist/sitemap.xml not found: build the site first");
   else add("ok", "sitemap", "dist/sitemap.xml found");
-  const baseurl = text(config.baseurl).replace(/\/$/, "");
+  const baseurl = text(config.siteConfig.base).replace(/\/$/, "");
   const broken = new Set();
   for (const file of files(site).filter((f) => f.endsWith(".html")).sort()) {
     const html = fs
@@ -168,24 +169,23 @@ async function checkLinks(root, config, add) {
   add("error", "links", `${broken.size} broken internal link(s):\n      ${shown.join("\n      ")}${more ? `\n      ... and ${more} more` : ""}`);
 }
 
-function checkHead(root, add) {
-  const head = loadYaml(path.join(root, "_data/screen/head.yml")).head || {};
+function checkHead({ services: head }, add) {
   const captcha = head.captcha || {};
   const provider = text(captcha.provider).toLowerCase();
   const appsUrl = text(head.google?.apps_script?.url);
   if (!provider)
-    add("ok", "contact", "contact form is off (head.captcha.provider is empty)");
+    add("ok", "contact", "contact form is off (services.captcha.provider is empty)");
   else if (!["fraud_defense", "turnstile"].includes(provider))
-    add("error", "contact", `head.captcha.provider "${provider}" is not fraud_defense or turnstile`);
+    add("error", "contact", `captcha.provider "${provider}" is not fraud_defense or turnstile`);
   else {
     const key = text(captcha[provider]?.site_key);
-    if (!key) add("error", "contact", `head.captcha.${provider}.site_key is empty: the form will not work`);
-    if (!appsUrl) add("error", "contact", "head.google.apps_script.url is empty: the form has nowhere to send messages");
+    if (!key) add("error", "contact", `captcha.${provider}.site_key is empty: the form will not work`);
+    if (!appsUrl) add("error", "contact", "google.apps_script.url is empty: the form has nowhere to send messages");
     if (key && appsUrl) add("ok", "contact", `contact form: ${provider}, key and Apps Script URL set`);
   }
   const analytics = head.google?.analytics || {};
   if (analytics.enable === true && !text(analytics.id))
-    add("warn", "analytics", "Google Analytics is enabled but head.google.analytics.id is empty");
+    add("warn", "analytics", "Google Analytics is enabled but google.analytics.id is empty");
 }
 
 function checkComments(root, add) {
@@ -206,20 +206,29 @@ function checkComments(root, add) {
 export async function doctor(root = ".") {
   const findings = [];
   const add = (level, area, message) => findings.push({ level, area, message });
-  try {
-    const config = loadYaml(path.join(root, "_config.yml"));
-    if (!Object.keys(config).length)
-      add("error", "site", "_config.yml not found: run this command in the folder of your site");
-    else {
+  if (fs.existsSync(path.join(root, "_config.yml")))
+    add("warn", "site", "_config.yml is no longer read: move your settings to config/ and delete it");
+  if (!fs.existsSync(path.join(root, CONFIG)))
+    add("error", "site", `${CONFIG} not found: run this command in the folder of your site`);
+  else {
+    let config;
+    try {
+      config = loadConfig(root);
+    } catch (e) {
+      add("error", "site", "invalid configuration: " + e.message.split("\n")[0]);
+    }
+    if (config) {
       checkUrls(config, add);
       checkRobots(root, add);
       await checkLinks(root, config, add);
-      checkHead(root, add);
-      checkComments(root, add);
+      checkHead(config, add);
+      try {
+        checkComments(root, add);
+      } catch (e) {
+        if (e.name !== "YAMLParseError") throw e;
+        add("error", "comments", "invalid YAML: " + e.message.split("\n")[0]);
+      }
     }
-  } catch (e) {
-    if (e.name !== "YAMLParseError") throw e;
-    add("error", "site", "invalid YAML: " + e.message.split("\n")[0]);
   }
   const marks = {
     ok: paint("green", "[ok]"),
@@ -305,7 +314,7 @@ export async function minify(dir = "dist") {
     import("terser"),
     import("cheerio"),
   ]);
-  const base = YAML.parse(fs.readFileSync("_config.yml", "utf8")).baseurl || "";
+  const base = loadConfig().siteConfig.base;
   info("Starting minify process...");
   warn("Minifying JavaScript files...");
   const scripts = files(path.join(dir, "assets/js")).filter((f) => f.endsWith(".js"));

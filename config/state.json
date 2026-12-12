@@ -1,5 +1,13 @@
 {
-  "languages": ["en-us", "pt-br"],
-  "blog": { "published": true, "pagination": true },
-  "pixels": { "published": true }
+  "languages": [
+    "en-us",
+    "pt-br"
+  ],
+  "blog": {
+    "published": true,
+    "pagination": true
+  },
+  "pixels": {
+    "published": true
+  }
 }

@@ -1,9 +1,8 @@
 // home:*, blog:* and pixels:*.
 import fs from "node:fs";
 import path from "node:path";
-import YAML from "yaml";
-import { fail, ok, read } from "./ui.mjs";
-import { editYaml } from "./project.mjs";
+import { ok } from "./ui.mjs";
+import { editState, editYaml, readState } from "./project.mjs";
 
 export function home(layout) {
   editYaml("index.md", [[["layout"], layout]], { front: true });
@@ -31,20 +30,17 @@ function editSection(page, changes) {
 }
 
 export function toggle(section, enabled) {
-  const type = section === "blog" ? "posts" : "pixels";
-  const config = YAML.parse(read("_config.yml"));
-  const index = (config.defaults || []).findIndex((d) => d.scope?.type === type);
-  if (index < 0)
-    fail(`Could not change the defaults of ${type} in _config.yml: not found`);
+  readState(); // fails before any page is changed when the file is broken
   const page = [[["published"], enabled]];
-  const updates = [[["defaults", index, "values", "published"], enabled]];
   if (section === "blog") {
     page.push([["pagination", "enabled"], enabled]);
-    updates.push([["pagination", "enabled"], enabled]);
     editSection("blog/tags/index.md", [[["published"], enabled]]);
   }
   editSection(section + "/index.md", page);
-  editYaml("_config.yml", updates);
+  editState((state) => {
+    state[section] = { ...state[section], published: enabled };
+    if (section === "blog") state.blog.pagination = enabled;
+  });
   ok(
     `${section === "blog" ? "Blog" : "Pixels"} ${enabled ? "enabled" : "disabled"} successfully!`,
   );
