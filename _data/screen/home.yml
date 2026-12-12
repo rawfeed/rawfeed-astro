@@ -7,7 +7,7 @@ home:
     user: "rawfeed"
     hostname: "linux"
     signal: "#"
-    welcome: "type 'help'"
+    welcome: "Type 'help'"
     show_about_on_start: false # true prints the about content after a startup prompt
     label: "/dev/tty — terminal"
     input_label: "Terminal command"

@@ -290,7 +290,5 @@ document.addEventListener("DOMContentLoaded", () => {
   terminal.querySelector(".terminal-clear").addEventListener("click", clear);
 
   if ({{ home.terminal.show_about_on_start | jsonify }} === true) showStartupAbout();
-
-  home.hidden = false;
-  home.nextElementSibling.hidden = true;
+  if (document.activeElement === document.body) input.focus({ preventScroll: true });
 });
