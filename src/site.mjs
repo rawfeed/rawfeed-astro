@@ -1,7 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
 import matter from "gray-matter";
-import YAML from "yaml";
 import { Liquid } from "liquidjs";
 import { Marked } from "marked";
 import hljs from "highlight.js";
@@ -19,19 +18,17 @@ export function files(dir) {
   });
 }
 
-const data = {};
-for (const file of files("_data").filter((file) => /\.ya?ml$/.test(file))) {
-  const keys = file
-    .slice(6)
-    .replace(/\.ya?ml$/, "")
-    .split("/");
+// Interface texts: config/screen/<name>.ts, and config/screen/<code>/<name>.ts for each other
+// language. data.screen.<name> (and data.screen.<code>.<name>) is the default export of the file.
+const data = { screen: {} };
+const screens = import.meta.glob("../config/screen/**/*.ts", { eager: true, import: "default" });
+for (const [file, value] of Object.entries(screens)) {
+  const keys = file.slice("../config/screen/".length, -".ts".length).split("/");
   const key = keys.pop();
-  keys.reduce((object, part) => (object[part] ??= {}), data)[key] = YAML.parse(
-    read(file),
-  );
+  keys.reduce((object, part) => (object[part] ??= {}), data.screen)[key] = value;
 }
-// Settings live in config/. They are handed to the templates in the shape of _data, so a language
-// can still override them in _data/screen/<code>/generic.yml or head.yml.
+// The settings are handed to the templates in the same shape, so a language can still override
+// them in config/screen/<code>/generic.ts or head.ts.
 const { title, author, seo, feeds } = siteConfig;
 const { sass, colors, ...appearance } = themeConfig;
 data.generic = {

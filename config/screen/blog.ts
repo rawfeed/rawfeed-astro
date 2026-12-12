@@ -1,0 +1,96 @@
+// rawfeed-astro - Blog Page Content & Texts
+
+// section: [blog]
+
+export default {
+  blog: {
+    subtitle: 'posts',
+    list: {
+      // post lists: blog, tag pages, archive and categories
+      description: true, // the `description` of each post below its title
+      tags: true, // the tags of each post, on the line below
+    },
+    archive: {
+      // the archive and categories pages (see _pages/archive.md, _pages/categories.md)
+      title: 'archive',
+      categories_title: 'categories',
+      empty: 'No posts yet.',
+    },
+    copy_code: 'Copy code', // accessible name of the copy button of code blocks
+    anchor_label: 'Link to this section', // accessible name of a heading anchor
+    alerts: {
+      // titles of the alert boxes (> [!NOTE] and so on)
+      note: 'Note',
+      tip: 'Tip',
+      important: 'Important',
+      warning: 'Warning',
+      caution: 'Caution',
+    },
+    draft_badge: 'this is a draft', // badge next to a draft post in lists
+    tags: {
+      title: 'tags', // heading of the tags page
+      per_page: 0, // posts per page on a tag page. 0 = all on one page. Uses the pagination texts below
+    },
+    search: {
+      enable: true,
+      placeholder: 'type here to search for a post or Esc to exit',
+      button_clean: {
+        text: 'clean',
+      },
+      results: 'results',
+      no_results: 'No results found',
+      // What the index covers. Title and tags are always searched; the excerpt (the post `description`,
+      // or the start of the post) too. The full text is opt-in because it makes the index file bigger.
+      excerpt_length: 200, // characters of the excerpt kept in the index
+      content: false, // true: also search the text of the posts
+      content_length: 1000, // characters of text kept per post when content is true
+      weights: {
+        // importance of each field in the ranking (higher = more important)
+        title: 3,
+        tags: 2,
+        excerpt: 1,
+        content: 0.5,
+      },
+    },
+    pagination: {
+      newer_text: 'newer posts',
+      counter: ['page', 'of'],
+      older_text: 'older posts',
+    },
+    post: {
+      reading_time: {
+        enable: true,
+        words_per_minute: 180,
+        message: ['Read this post in approximately', 'Read this post in less than'],
+        minutes_label: ['minute', 'minutes'],
+      },
+      author: 'Posted by',
+      related_posts: {
+        enable: true,
+        title: 'related posts',
+      },
+      updated_on: 'Post updated on',
+      tags_label: 'tags', // label before the tag list of a post
+      end_of_post: 'end of post',
+      comments: {
+        title: 'comments',
+        provider: 'giscus', // choose between. options: giscus | disqus.
+        giscus: {
+          repo: '', // your repository, e.g: username/repo-name
+          repo_id: '', // copied from giscus.app, e.g: R_kgD...
+          repo_category: '', // copied category name GitHub
+          category_id: '', // copied from giscus.app, e.g: DIC_kwD...
+          mapping: 'pathname',
+          reactions_enabled: 1,
+          theme: 'light', // initial theme. default: light
+          theme_light: 'noborder_light', // light theme. default: noborder_light
+          theme_dark: 'noborder_gray', // dark theme. default: noborder_gray
+          lang: 'en', // en,pt,..
+        },
+        disqus: {
+          shortname: '', // your shortname disqus
+        },
+      },
+    },
+  },
+};
