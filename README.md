@@ -6,7 +6,7 @@ Documentation is available in [docs/README.md](docs/README.md) and published at 
 
 ```sh
 npm ci
-npm run dev
+npm run serve
 npm run build
 npm run preview
 ```
@@ -38,14 +38,14 @@ npm run rawfeed -- headers --target nginx
 npm run rawfeed -- backup
 ```
 
-Show help for one command with `npm run rawfeed -- help blog:translate`, `npm run rawfeed -- blog:translate help`, or `npm run rawfeed -- blog:translate --help`. The forms are equivalent. Without `--`, npm keeps options like `--help` for itself. Unknown options and extra arguments are errors, except for `dev`, `serve`, `build`, and `preview`, which pass their options to Astro. `npm run rawfeed -- build --help` shows Astro's options; `npm run rawfeed -- help build` shows rawfeed's help.
+Show help for one command with `npm run rawfeed -- help blog:translate`, `npm run rawfeed -- blog:translate help`, or `npm run rawfeed -- blog:translate --help`. The forms are equivalent. Without `--`, npm keeps options like `--help` for itself. Unknown options and extra arguments are errors, except for `serve`, `build`, and `preview`, which pass their options to Astro. `npm run rawfeed -- build --help` shows Astro's options; `npm run rawfeed -- help build` shows rawfeed's help.
 
 Translations use the locally installed tool selected with `-a claude|codex|opencode`. Use `--dry-run` to list the files without translating, and `--update` to refresh outdated translations. With `translate`, `--only posts,pages,pixels,data` chooses the content types, and `--install-skill` copies the translation instructions for the agents. Details are in [docs/user-guide/02-commands.md](docs/user-guide/02-commands.md).
 
 | Task | Commands |
 | --- | --- |
 | Show commands and version | `help`, `version`, `rawfeed` |
-| Create and serve a site | `new [path] [--force]`, `install`, `dev`, `serve`, `build`, `preview`, `test` |
+| Create and serve a site | `new [path] [--force]`, `install`, `serve`, `build`, `preview`, `test` |
 | Manage content | `create:draft`, `create:page`, `create:pixel`, `post:draft`, `post:list` |
 | Restore pages | `restore:contact`, `restore:donate`, `restore:licenses`, `restore:resume` |
 | Switch sections | `home:about`, `home:blog`, `blog:enable`, `blog:disable`, `pixels:enable`, `pixels:disable` |

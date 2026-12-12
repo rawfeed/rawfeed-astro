@@ -1,14 +1,13 @@
 # Development environment
 
-Install Node.js 22.23.4 or newer and run `npm ci`. Use `npm run dev` for the Astro development server and `npm run build` for a production build.
+Install Node.js 22.23.4 or newer and run `npm ci`. Use `npm run serve` for the development server on port 4000 and `npm run build` for a production build.
 
 ## npm scripts
 
 `package.json` defines these scripts:
 
 - `rawfeed`: runs `scripts/rawfeed.mjs`, the command line (`npm run rawfeed -- <command>`).
-- `dev`: runs `astro dev` directly.
-- `serve`: runs the rawfeed `serve` command, the development server on port 4000.
+- `serve`: runs the rawfeed `serve` command, the development server on port 4000 (Astro `dev`).
 - `build`: runs the rawfeed `build` command, which builds the site and then minifies it.
 - `preview`: runs `astro preview`.
 - `test`: runs `npm run build`, then `node --test`.
@@ -34,7 +33,7 @@ The site is generated statically by Astro. Keep content and settings in the exis
 - `lib/content.mjs`: `create:*`, `restore:*`, `post:list`, and `post:draft`.
 - `lib/sections.mjs`: `home:*` and the `blog:*` and `pixels:*` switches.
 - `lib/languages.mjs`: `lang:add` and `lang:rm`.
-- `lib/site.mjs`: `dev`, `serve`, `build`, and `preview` (which run Astro), and `install`, `clean`, `backup`, and `new`.
+- `lib/site.mjs`: `serve`, `build`, and `preview` (which run Astro), and `install`, `clean`, `backup`, and `new`.
 - `translate.mjs`: the translation commands. It finds the missing and outdated files, builds each request, checks the answer, and writes the file. The AI only translates the text.
 - `agents.mjs`: runs Claude Code, Codex, or OpenCode in non-interactive mode, without tools, and reports their models and status.
 - `maintenance.mjs`: `doctor`, `headers`, and `minify`.

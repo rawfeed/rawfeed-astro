@@ -4,7 +4,6 @@
   "description": "rawfeed-astro: static site built with Astro",
   "scripts": {
     "rawfeed": "node scripts/rawfeed.mjs",
-    "dev": "astro dev",
     "build": "node scripts/rawfeed.mjs build",
     "serve": "node scripts/rawfeed.mjs serve",
     "preview": "astro preview",

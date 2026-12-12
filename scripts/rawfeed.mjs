@@ -64,9 +64,6 @@ const withLang = (cmd) =>
 const withYes = (cmd) => cmd.option("-y, --yes", "do not ask to confirm");
 
 program.commandsGroup("Development:");
-forward(command("dev", "Start the Astro development server")).action((args) =>
-  site("dev", args),
-);
 forward(
   command("serve", "Start the development server on port 4000", [
     "serve --port 8080",

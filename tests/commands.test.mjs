@@ -157,7 +157,6 @@ test("shows help for every command", () => {
   const { scripts } = JSON.parse(fs.readFileSync("package.json", "utf8"));
   assert.deepEqual(Object.keys(scripts).sort(), [
     "build",
-    "dev",
     "preview",
     "rawfeed",
     "serve",

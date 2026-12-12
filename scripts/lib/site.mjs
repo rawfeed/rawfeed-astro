@@ -1,4 +1,4 @@
-// dev, serve, build, preview, install, clean, backup and new.
+// serve, build, preview, install, clean, backup and new.
 import fs from "node:fs";
 import path from "node:path";
 import { spawnSync } from "node:child_process";

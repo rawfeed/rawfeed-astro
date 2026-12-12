@@ -15,7 +15,7 @@ Clone the repository, install dependencies, and start Astro:
 git clone https://github.com/rawfeed/rawfeed-astro.git
 cd rawfeed-astro
 npm ci
-npm run dev
+npm run serve
 ```
 
 Use `npm run serve` to start on port 4000.
@@ -28,7 +28,7 @@ Create an independent site copy with `npm run rawfeed -- new my-site`. Then inst
 npm run rawfeed -- new my-site
 cd my-site
 npm install
-npm run dev
+npm run serve
 ```
 
 Pass `--force` to use a non-empty destination. Existing files that would be overwritten are saved in a backup directory inside the target.

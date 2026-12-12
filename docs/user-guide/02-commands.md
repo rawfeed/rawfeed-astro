@@ -4,14 +4,14 @@ Run project commands from the site folder with `npm run rawfeed -- <command> [op
 
 Run `npm run rawfeed` to list all commands, grouped, with a description of each. Show help for one command with `npm run rawfeed -- help blog:translate`, `npm run rawfeed -- blog:translate help`, or `npm run rawfeed -- blog:translate --help`. The forms are equivalent.
 
-Unknown options and extra arguments are errors, except for `dev`, `serve`, `build`, and `preview`, which pass their options to Astro. `npm run rawfeed -- build --help` shows Astro's options; `npm run rawfeed -- help build` shows rawfeed-astro's help for `build`.
+Unknown options and extra arguments are errors, except for `serve`, `build`, and `preview`, which pass their options to Astro. `npm run rawfeed -- build --help` shows Astro's options; `npm run rawfeed -- help build` shows rawfeed-astro's help for `build`.
 
 ## Development and maintenance
 
 | Command | Purpose |
 | --- | --- |
 | `install` | Install the dependencies (`npm install`) |
-| `dev`, `serve` | Start the development server (`serve` uses port 4000) |
+| `serve` | Start the development server on port 4000 |
 | `build`, `preview` | Build the production site, minifying it, or preview it |
 | `test` | Build the site and run the tests (same as `npm test`) |
 | `help`, `version` | Show command help or version |
