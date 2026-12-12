@@ -49,3 +49,16 @@ test('opens kramdown {:target="_blank"} links in a new tab, in paragraphs and li
 test('sets the first theme from theme.default', () => {
   assert.match(read('index.html'), /data-theme-default="auto"/);
 });
+
+// The dev server must run /assets/ through Astro (they have Liquid front matter) and serve pub/.
+test('registers both dev server middlewares', async () => {
+  const { default: config } = await import('../astro.config.mjs');
+  const used = [];
+  const stack = [];
+  const after = config.vite.plugins[0].configureServer({ middlewares: { use: fn => used.push(fn), stack } });
+  after();
+  assert.equal(stack.length, 1, 'pub/ middleware');
+  const req = { url: '/assets/js/default.js' };
+  for (const handle of used) handle(req, {}, () => {});
+  assert.equal(req.url, '/rawfeed-dev-assets/js/default.js');
+});

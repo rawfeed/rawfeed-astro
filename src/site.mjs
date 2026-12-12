@@ -492,6 +492,10 @@ const categories = Object.fromEntries(
     posts.filter((post) => post.categories.includes(name)),
   ]),
 );
+// Files in pub/ that Jekyll would publish: no names starting with "." or "_" at any depth.
+export const publicFiles = files("pub").filter(
+  (file) => !file.split("/").some((part) => /^[._]/.test(part)),
+);
 export const site = {
   ...config,
   time: new Date(),
@@ -501,7 +505,7 @@ export const site = {
   pixels,
   tags: groups(posts),
   categories,
-  static_files: files("assets").map((file) => ({ path: "/" + file })),
+  static_files: [...files("assets"), ...publicFiles].map((file) => ({ path: "/" + file })),
   rawfeed_lang: { bcp47: Intl.getCanonicalLocales(defaultLang)[0] },
   rawfeed_i18n: {
     default: defaultLang,
@@ -626,9 +630,6 @@ for (const code of codes) {
     }
   }
 }
-export const publicFiles = files("pub").filter(
-  (file) => !file.split("/").some((part) => /^[._]/.test(part)),
-);
 if (fs.existsSync("pub")) {
   const directories = new Set(["pub"]);
   for (const file of publicFiles) {

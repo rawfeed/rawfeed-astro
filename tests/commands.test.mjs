@@ -263,3 +263,27 @@ test("checks the site, writes headers and backs it up", (t) => {
   const empty = path.join(root, "test-bin");
   assert.match(run(["doctor"], { cwd: empty, status: 1 }), /_config\.yml not found/);
 });
+
+test("shows the pub menu link only when pub/ has published files", (t) => {
+  const { root, run } = site(t);
+  fs.symlinkSync(path.resolve("node_modules"), path.join(root, "node_modules"), "junction");
+  fs.rmSync(path.join(root, "pub"), { recursive: true, force: true });
+  const build = () => {
+    run(["build"]);
+    return fs.readFileSync(path.join(root, "dist/index.html"), "utf8");
+  };
+  assert.doesNotMatch(build(), /href="\/pub\/"/);
+  fs.mkdirSync(path.join(root, "pub/notes"), { recursive: true });
+  fs.writeFileSync(path.join(root, "pub/notes/a.txt"), "hello");
+  fs.writeFileSync(path.join(root, "pub/.hidden"), "x");
+  assert.match(build(), /href="\/pub\/"[^>]*>pub</);
+  assert.match(
+    fs.readFileSync(path.join(root, "dist/pub/index.html"), "utf8"),
+    /notes\//,
+  );
+  assert.match(
+    fs.readFileSync(path.join(root, "dist/pub/notes/index.html"), "utf8"),
+    /a\.txt/,
+  );
+  assert.equal(fs.existsSync(path.join(root, "dist/pub/.hidden")), false);
+});

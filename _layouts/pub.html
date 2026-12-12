@@ -11,7 +11,7 @@
     <!-- head -->
     {%- include layout/head.html -%}
     <!-- head -->
-    <body style="font-family: {{ default.font.style }} !important;">
+    <body style="font-family: {{ default.font.style | escape }} !important;">
       <div class="container-fluid">
         <div class="row">
           <main class="col-sm pub">
