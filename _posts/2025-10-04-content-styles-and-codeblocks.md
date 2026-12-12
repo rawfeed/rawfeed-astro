@@ -305,7 +305,7 @@ let workflow: HashMap<&str, HashMap<&str, Vec<&str>>> = HashMap::from([
 "My Main Tech Stack",
 HashMap::from([
 ("Languages", vec!["Rust", "Python", "Shell Script"]),
-("Frontend", vec!["HTML", "CSS", "SASS", "Bootstrap", "Jekyll"]),
+("Frontend", vec!["HTML", "CSS", "SASS", "Bootstrap"]),
 ("Database", vec!["PostGreSQL", "MySQL"]),
 ("Tools", vec!["VSCode", "Vim", "JetBrains IDEs", "Git"]),
 ("OS", vec!["Linux", "Windows"]),
