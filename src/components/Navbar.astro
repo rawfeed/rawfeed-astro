@@ -9,7 +9,6 @@ const { navbar, settings, siteTitle, themeName } = v;
 
 const index = site.pages.find(item => item.path === 'index.md');
 const blogHome = index?.layout === 'blog/index' || index?.layout === 'blog';
-const defaultsOf = path => (site.defaults || []).filter(rule => rule.scope.path === path).at(-1)?.values;
 const weblogTitle = String(or(navbar.menu.blog.title, 'weblog')).replace('/', '').replace('ls ', '');
 
 // The path shown beside [ /home ], cut after 70 characters.
@@ -93,11 +92,11 @@ const hasPub = assets.some(path => path.includes('/pub/'));
 
   <nav class="menu" role="navigation" aria-label={or(navbar.menu.label, 'Main menu')}>
     <span class="menu-prefix">{or(navbar.menu.title, 'menu')} »</span>
-    {(defaultsOf('_posts')?.published || blogHome) && (
+    {(site.published.posts || blogHome) && (
       <span class="menu-wrap-link"><a class={v.isWeblog ? 'menu-active' : undefined} href={blogHome ? v.homeUrl : v.blogUrl}
         aria-current={page.layout === 'blog/index' ? 'page' : undefined}>{weblogTitle}</a></span>
     )}
-    {defaultsOf('_pixels')?.published && (
+    {site.published.pixels && (
       <span class="menu-wrap-link"><a class={page.url?.includes(v.pixelsPath) ? 'menu-active' : undefined} href={v.pixelsUrl}
         aria-current={page.url === v.pixelsPath ? 'page' : undefined}>{or(navbar.menu.pixels.title, 'pixels')}</a></span>
     )}

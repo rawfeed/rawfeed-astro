@@ -6,6 +6,9 @@ import { Liquid } from "liquidjs";
 import { Marked } from "marked";
 import hljs from "highlight.js";
 import { video } from "./video.mjs";
+import {
+  language, markdownConfig, services, siteConfig, state, themeConfig,
+} from "../config/index.ts";
 
 const read = (file) => fs.readFileSync(file, "utf8");
 export function files(dir) {
@@ -16,7 +19,6 @@ export function files(dir) {
   });
 }
 
-export const config = YAML.parse(read("_config.yml"));
 const data = {};
 for (const file of files("_data").filter((file) => /\.ya?ml$/.test(file))) {
   const keys = file
@@ -28,11 +30,21 @@ for (const file of files("_data").filter((file) => /\.ya?ml$/.test(file))) {
     read(file),
   );
 }
-const base = (config.baseurl || "").replace(/\/$/, "");
+// Settings live in config/. They are handed to the templates in the shape of _data, so a language
+// can still override them in _data/screen/<code>/generic.yml or head.yml.
+const { title, author, seo, feeds } = siteConfig;
+const { sass, colors, ...appearance } = themeConfig;
+data.generic = {
+  title, author, seo, feeds, ...appearance,
+  content: markdownConfig,
+  layout: { language, colors },
+};
+data.screen = { ...data.screen, head: { head: services } };
+const base = siteConfig.base.replace(/\/$/, "");
 const relative = (value) =>
   /^\/(?!\/)/.test(value ?? "") ? base + value : value;
 const absolute = (value) =>
-  /^\/(?!\/)/.test(value ?? "") ? (config.url || "") + relative(value) : value;
+  /^\/(?!\/)/.test(value ?? "") ? siteConfig.url + relative(value) : value;
 const slug = (value) =>
   String(value)
     .toLowerCase()
@@ -171,7 +183,7 @@ const markdown = (value) =>
 export const tagUrl = (name, lang) =>
   relative(
     prefix(lang || defaultLang) +
-      (config["jekyll-archives"]?.permalinks?.tag || "/blog/tags/:name/").replace(":name", name),
+      siteConfig.tags.permalink.replace(":name", name),
   );
 export function readingTime(value, lang) {
   const settings =
@@ -320,7 +332,6 @@ export function highlightBlock(code, language, lineNumbers, marked = []) {
   ).replaceAll("\n", "&#10;");
 }
 
-const language = data.generic.layout?.language || {};
 const defaultLang = (language.default || "en-US").toLowerCase();
 const languages = new Map();
 for (const item of [defaultLang, ...(language.available || [])]) {
@@ -393,21 +404,17 @@ function load(file, collection) {
     nested.length > 2 && codes.includes(nested[1].toLowerCase())
       ? nested[1].toLowerCase()
       : defaultLang;
-  const defaults = Object.assign(
-    {},
-    ...(config.defaults || [])
-      .filter(
-        (rule) =>
-          (!rule.scope.type || rule.scope.type === collection) &&
-          (!rule.scope.path || file.startsWith(rule.scope.path + "/")),
-      )
-      .map((rule) => rule.values),
-  );
+  // blog:disable and pixels:disable: the files of a disabled section are not published.
+  const defaults =
+    (collection === "posts" && file.startsWith("_posts/")) ||
+    (collection === "pixels" && file.startsWith("_pixels/"))
+      ? { published: (collection === "posts" ? state.blog : state.pixels).published }
+      : {};
   const pattern =
     collection === "posts"
-      ? config.permalink || "/blog/:title/"
+      ? siteConfig.permalinks.posts
       : collection === "pixels"
-        ? config.collections?.pixels?.permalink || "/pixels/:title/"
+        ? siteConfig.permalinks.pixels
         : "/:title/";
   const dateParts = filename.match(/^(\d{4})-(\d{2})-(\d{2})/);
   const tokens = {
@@ -445,13 +452,9 @@ function load(file, collection) {
   };
 }
 
-const postsEnabled =
-  config.defaults?.find((rule) => rule.scope.type === "posts")?.values
-    .published !== false;
+const postsEnabled = state.blog.published !== false;
 const pixelsEnabled =
-  config.collections?.pixels?.output !== false &&
-  config.defaults?.find((rule) => rule.scope.type === "pixels")?.values
-    .published !== false;
+  siteConfig.pixels.output !== false && state.pixels.published !== false;
 const loadDirectory = (dir, type) =>
   files(dir)
     .filter((file) => /\.(md|markdown|html)$/.test(file))
@@ -500,7 +503,12 @@ export const publicFiles = files("pub").filter(
   (file) => !file.split("/").some((part) => /^[._]/.test(part)),
 );
 export const site = {
-  ...config,
+  url: siteConfig.url,
+  baseurl: siteConfig.base,
+  feed: { path: siteConfig.feeds.path },
+  sass,
+  pagination: { ...siteConfig.pagination, enabled: state.blog.pagination },
+  published: { posts: state.blog.published, pixels: state.pixels.published },
   time: new Date(),
   data,
   pages,
@@ -555,26 +563,17 @@ for (const page of routes) {
 }
 for (const code of codes) {
   const local = posts.filter((post) => post.lang_code === code);
-  const archives = config["jekyll-archives"];
-  if (
-    postsEnabled &&
-    (!archives ||
-      archives.enabled === "all" ||
-      archives.enabled?.includes("tags"))
-  )
+  if (postsEnabled && siteConfig.tags.enabled)
     for (const [tag, tagged] of Object.entries(groups(local))) {
       routes.push({
-        layout: archives?.layouts?.tag || "blog/posts_by_tag",
+        layout: siteConfig.tags.layout,
         title: tag,
         tag,
         posts: tagged,
         lang_code: code,
         url:
           prefix(code) +
-          (archives?.permalinks?.tag || "/blog/tags/:name/").replace(
-            ":name",
-            slug(tag),
-          ),
+          siteConfig.tags.permalink.replace(":name", slug(tag)),
       });
     }
   // One page per category, under the categories page (layout blog/archive, archive_by: category).
@@ -600,7 +599,7 @@ for (const code of codes) {
   for (const page of pages.filter(
     (page) => page.layout === "blog/index" && page.lang_code === code,
   )) {
-    const pagination = { ...config.pagination, ...page.pagination };
+    const pagination = { ...site.pagination, ...page.pagination };
     const field = pagination.sort_field || "date";
     local.sort((a, b) => {
       const order =
@@ -615,7 +614,7 @@ for (const code of codes) {
     });
     const perPage = Math.max(1, Number(pagination.per_page) || 50);
     const total =
-      config.pagination?.enabled && page.pagination?.enabled
+      site.pagination.enabled && page.pagination?.enabled
         ? Math.min(
             Number(pagination.limit) || Infinity,
             Math.max(1, Math.ceil(local.length / perPage)),

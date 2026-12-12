@@ -1,4 +1,4 @@
-// Anti-robot (captcha) settings of the contact page and the analytics scripts, from head.yml.
+// Anti-robot (captcha) settings of the contact page and the analytics scripts (config/integrations.ts).
 import { relative, site, slug } from './site.mjs';
 import { isBlank, or, production } from './view.mjs';
 
