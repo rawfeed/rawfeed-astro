@@ -1,6 +1,10 @@
 ---
 import Footer from '../components/Footer.astro';
-import { liquid, markdown, relative, site } from '../site.mjs';
+import Head from '../components/Head.astro';
+import Navbar from '../components/Navbar.astro';
+import SearchPanel from '../components/SearchPanel.astro';
+import Subnav from '../components/Subnav.astro';
+import { markdown, relative, site } from '../site.mjs';
 
 const { page } = Astro.props;
 const i18n = site.rawfeed_i18n;
@@ -11,23 +15,10 @@ const { navbar } = screen.navbar;
 const { blog } = screen.blog;
 const blogPath = i18n.paths[code]?.blog || '/blog/';
 const isWeblog = page.layout?.includes('blog/') || page.url?.includes(blogPath);
-const index = site.pages.find(item => item.path === 'index.md');
 const weblog = site.pages.find(item => item.url === blogPath);
 const width = page.layout === 'pixels/index' ? navbar.width : generic.default.width;
 const title = (navbar.menu.blog.title || 'weblog').replace('/', '').replace('ls ', '');
 const jsPath = code !== i18n.default ? `/assets/js/${code}/` : '/assets/js/';
-const include = (name, args = '') => liquid(
-  `{% include assigned %}{% include layout/${name}.html ${args} %}`,
-  page,
-  '',
-  { index }
-);
-const [head, nav, search, panel] = await Promise.all([
-  include('head'),
-  include('navbar'),
-  isWeblog && include('blog_search'),
-  page.layout === 'blog/index' && include('blog_search', 'panel=true'),
-]);
 const font = generic.default.font || {};
 // theme.default: "auto" (system preference), "light" or "dark". Anything else counts as "auto".
 const themeDefault = ['light', 'dark'].includes(generic.theme?.default) ? generic.theme.default : 'auto';
@@ -40,7 +31,7 @@ const bodyStyle = {
 ---
 <!doctype html>
 <html id="top" lang={i18n.langs.find(item => item.code === code)?.bcp47 || site.rawfeed_lang.bcp47} data-theme={themeDefault === 'dark' ? 'dark' : 'light'} data-theme-default={themeDefault}>
-  <Fragment set:html={head} />
+  <Head page={page} />
   <body
     data-layout={page.layout || ''}
     data-terminal-enabled={String(site.data.screen.home.home.terminal.enable || false)}
@@ -49,7 +40,7 @@ const bodyStyle = {
     style={bodyStyle}
   >
     <a class="skip-link" href="#main-content">{navbar.skip_link || 'Skip to content'}</a>
-    <Fragment set:html={nav} />
+    <Navbar page={page} />
     <div class="default wrap" style={width ? { '--wrap-width': `${width}px` } : undefined}>
       <main class="content" id="main-content" tabindex="-1">
         {isWeblog ? <>
@@ -58,10 +49,10 @@ const bodyStyle = {
               <h2>/{title}</h2>
               {weblog?.description && <Fragment set:html={markdown(weblog.description)} />}
             </div>
-            <Fragment set:html={search} />
+            <Subnav page={page} />
           </div>
           <div id="weblog-content" data-view={page.layout} tabindex="-1">
-            {panel && <Fragment set:html={panel} />}
+            {page.layout === 'blog/index' && <SearchPanel page={page} />}
             <slot />
           </div>
         </> : <slot />}

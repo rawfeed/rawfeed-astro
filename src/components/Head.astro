@@ -1,0 +1,169 @@
+---
+import { absolute, relative, site } from '../site.mjs';
+import { analytics, captcha } from '../integrations.mjs';
+import { isoDate, or, production, stripHtml, truncate, view } from '../view.mjs';
+
+const { page } = Astro.props;
+const v = view(page);
+const { head, navbar, socials, footer, generic, settings, siteTitle } = v;
+
+const pageTitle = String(page.title ?? '').replaceAll('/', '');
+const documentTitle = page.url === v.homePath
+  ? `${or(String(siteTitle ?? '').replaceAll('/', ''), v.themeName)} | ${(site.url ?? '') + (site.baseurl ?? '')}`
+  : `${pageTitle.slice(0, 1).toUpperCase()}${pageTitle.slice(1)} | ${or(siteTitle, v.themeName)}`;
+const description = truncate(stripHtml(or(page.description, navbar.description)), 160);
+const canonical = absolute(page.url);
+const title = or(page.title, siteTitle);
+const author = or(page.author, v.author);
+const translations = v.langList.filter(item => item.code !== v.lang && page.translations?.[item.code]);
+const defaultTranslation = v.lang === v.i18n.default ? page.url : page.translations?.[v.i18n.default];
+
+// Social image: `image:` in the front matter, then `seo.image` in _data/generic.yml.
+const image = String(or(page.image, generic.seo?.image) ?? '').trim();
+const socialImage = image && (image.includes('://') ? image : absolute(image));
+const isPost = page.layout === 'blog/post';
+const usernames = (socials.links || [])
+  .filter(item => item.url?.includes('x.com'))
+  .map(item => item.url.replaceAll('https://x.com/', ''))
+  .filter(name => name.trim());
+
+// "<" is written as <, so a value can never close the script element.
+const jsonLd = JSON.stringify({
+  '@context': 'https://schema.org',
+  ...(isPost
+    ? {
+        '@type': 'BlogPosting',
+        datePublished: isoDate(page.date),
+        ...(page.update_date ? { dateModified: isoDate(page.update_date) } : {}),
+        mainEntityOfPage: { '@type': 'WebPage', '@id': canonical },
+        ...(socialImage ? { image: socialImage } : {}),
+        author: { '@type': 'Person', name: author },
+      }
+    : { '@type': 'WebSite' }),
+  description,
+  headline: title,
+  name: siteTitle,
+  url: canonical,
+}).replaceAll('<', '\\u003c');
+
+// No 'unsafe-inline' in script-src: every script is a file on this site or a listed host.
+// style-src keeps 'unsafe-inline' because the theme and posts use style attributes.
+// HSTS, COOP, COEP and frame-ancestors only work as HTTP response headers, so they are not here.
+const form = production() ? captcha(head) : { enabled: false };
+const stats = analytics(head);
+let csp = '';
+if (production()) {
+  const turnstile = form.provider === 'turnstile';
+  const google = head.google.analytics?.enable === true && head.google.analytics.id !== '';
+  const disqus = v.blog.post.comments?.provider === 'disqus';
+  const list = name => (head.csp?.[name] || []).join(' ');
+  const directive = (...parts) => parts.filter(Boolean).join(' ') + ';';
+  const disqusHosts = disqus ? 'https://*.disqus.com https://*.disquscdn.com' : '';
+  csp = [
+    "default-src 'self';",
+    directive("img-src 'self' data:", list('img-src'),
+      google && 'https://www.google-analytics.com https://www.googletagmanager.com', disqusHosts),
+    directive("script-src 'self'", list('script-src'),
+      form.enabled && (turnstile ? 'https://challenges.cloudflare.com' : 'https://www.google.com https://www.gstatic.com'),
+      google && 'https://www.googletagmanager.com', stats.script.join(' '), disqusHosts),
+    directive("style-src 'self' 'unsafe-inline'", list('style-src'), disqus && 'https://*.disquscdn.com'),
+    directive("font-src 'self'", list('font-src'), 'data:'),
+    directive("connect-src 'self'", list('connect-src'),
+      form.enabled && 'https://script.google.com https://script.googleusercontent.com' + (turnstile ? '' : ' https://www.google.com'),
+      google && 'https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com',
+      stats.connect.join(' '), disqusHosts),
+    directive('frame-src', list('frame-src'),
+      form.enabled && (turnstile ? 'https://challenges.cloudflare.com' : 'https://www.google.com https://recaptcha.google.com')),
+    "object-src 'none';",
+    "base-uri 'self';",
+    "form-action 'self';",
+  ].join(' ');
+}
+
+// Fonts are served from this site. Only the bundled family chosen in default.font.style is loaded.
+const fontSlug = String(settings.font?.style ?? '').split(',')[0].replaceAll("'", '').replaceAll('"', '')
+  .trim().toLowerCase().replaceAll(' ', '-');
+const bundledFont = ['ubuntu', 'inconsolata', 'jetbrains-mono', 'roboto-mono', 'open-sans', 'suse-mono'].includes(fontSlug);
+const customCss = site.static_files.some(file => file.path === '/assets/css/custom.css');
+const jsonFeed = generic.feeds?.json === true &&
+  relative(generic.feeds.languages === true && v.multilang ? `/feed/${v.lang}.json` : '/feed.json');
+const analyticsJson = JSON.stringify(stats.items);
+---
+<head>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta charset="utf-8">
+  <title>{documentTitle}</title>
+
+  <!-- SEO -->
+  <meta name="description" content={description}>
+  <meta name="author" content={author}>
+  <meta property="og:title" content={title}>
+  {v.multilang ? <>
+    <meta property="og:locale" content={v.langInfo.og}>
+    {translations.map(item => <meta property="og:locale:alternate" content={item.og}>)}
+  </> : <>
+    <meta property="og:locale" content={v.htmlLang.replaceAll('-', '_')}>
+    <meta property="og:locale:alternate" content="en_US">
+  </>}
+  <meta property="og:description" content={description}>
+  <link rel="canonical" href={canonical}>
+  <meta property="og:url" content={canonical}>
+  {v.multilang && <>
+    <link rel="alternate" hreflang={v.langInfo.bcp47} href={canonical}>
+    {translations.map(item => <link rel="alternate" hreflang={item.bcp47} href={absolute(page.translations[item.code])}>)}
+    {defaultTranslation && <link rel="alternate" hreflang="x-default" href={absolute(defaultTranslation)}>}
+  </>}
+  <meta property="og:site_name" content={siteTitle}>
+  <meta property="og:type" content={isPost ? 'article' : 'website'}>
+  {isPost && <>
+    <meta property="article:published_time" content={isoDate(page.date)}>
+    {page.update_date && <meta property="article:modified_time" content={isoDate(page.update_date)}>}
+  </>}
+  {socialImage ? <>
+    <meta property="og:image" content={socialImage}>
+    <meta name="twitter:image" content={socialImage}>
+    <meta name="twitter:card" content="summary_large_image">
+  </> : <meta name="twitter:card" content="summary">}
+  <meta name="twitter:title" content={title}>
+  {usernames.map(name => <>
+    <meta name="twitter:site" content={'@' + name}>
+    <meta name="twitter:creator" content={'@' + name}>
+  </>)}
+  <meta name="robots" content="index, follow">
+  <script is:inline type="application/ld+json" set:html={jsonLd} />
+  <!-- SEO -->
+
+  {production() && <>
+    <script is:inline src={relative('/assets/js/no_inframe.js')}></script>
+    <meta http-equiv="Content-Security-Policy" content={csp}>
+  </>}
+
+  <link rel="icon" type="image/png" href={relative('/assets/images/favicon.png')}>
+  <link rel="apple-touch-icon" href={relative('/assets/images/favicon.png')}>
+
+  {head.google.site_verification !== '' && <meta name="google-site-verification" content={head.google.site_verification ?? ''}>}
+
+  {bundledFont && <link rel="stylesheet" href={relative(`/assets/fonts/${fontSlug}/${fontSlug}.css`)}>}
+  <link rel="stylesheet" href={relative('/assets/vendors/bootstrap-5.2.3/css/bootstrap.min.css')}>
+
+  <!-- fixes FOUC/flicker in firefox -->
+  <script is:inline src={relative('/assets/js/theme_load.js')}></script>
+
+  <link rel="stylesheet" href={relative('/assets/css/style.css')}>
+  {customCss && <link rel="stylesheet" href={relative('/assets/css/custom.css')}>}
+
+  <link rel="alternate" type="application/atom+xml" title={siteTitle} href={v.feedUrl}>
+  {jsonFeed && <link rel="alternate" type="application/feed+json" title={siteTitle} href={jsonFeed}>}
+
+  {stats.items.length > 0 && (footer.consent?.enable === true ? <>
+    <!-- With the consent banner, nothing loads until the visitor accepts: consent.js reads this list. -->
+    <script is:inline type="application/json" id="analytics-items" set:html={analyticsJson.replaceAll('<', '\\u003c')} />
+    <script is:inline
+      src={relative('/assets/js/consent.js')}
+      data-title={or(footer.consent.message, 'This site uses analytics to count visits.')}
+      data-accept={or(footer.consent.accept, 'Accept')}
+      data-decline={or(footer.consent.decline, 'Decline')}
+      data-label={or(footer.consent.label, 'Cookie consent')}
+      defer></script>
+  </> : <script is:inline src={relative('/assets/js/analytics_loader.js')} data-items={analyticsJson}></script>)}
+</head>

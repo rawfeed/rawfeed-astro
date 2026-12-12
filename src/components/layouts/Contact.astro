@@ -1,0 +1,73 @@
+---
+import ContactGuide from './ContactGuide.astro';
+import { captcha } from '../../integrations.mjs';
+import { boxClasses, or, view } from '../../view.mjs';
+
+const { page, content } = Astro.props;
+const v = view(page);
+const { contact } = v;
+const form = captcha(v.head);
+const scripts = {
+  score: 'https://www.google.com/recaptcha/enterprise.js?render=' + encodeURIComponent(form.siteKey).replaceAll('%20', '+'),
+  checkbox: 'https://www.google.com/recaptcha/enterprise.js',
+  legacy: 'https://www.google.com/recaptcha/api.js',
+  widget: 'https://challenges.cloudflare.com/turnstile/v0/api.js',
+};
+---
+{form.enabled ? <>
+  <script is:inline src={scripts[form.type]} async defer></script>
+
+  <div id="contact" class:list={['contact', ...boxClasses(v.settings)]}>
+
+    <div class="modal fade" id="contactMessageModal" tabindex="-1" aria-labelledby="contactMessageModalLabel"
+      aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title" id="contactMessageModalLabel"></h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row">
+      <span class="contact-title">
+        <strong>[&nbsp;<Fragment set:html={String(page.title ?? '').toLowerCase()} />&nbsp;]</strong>
+      </span>
+      <form id="contactForm" class="mt-4 contact-form" method="post">
+        <div class="mb-3">
+          <input id="inputName" name="name" type="text" placeholder={or(contact.name.placeholder, 'First and last name')}
+            class="form-control contact-form__name" required>
+        </div>
+        <div class="mb-3">
+          <input id="inputEmail" name="email" type="email" placeholder={or(contact.email.placeholder, 'Your best email address')}
+            class="form-control contact-form__email" aria-describedby="emailHelp" required>
+          <div id="emailHelp" class="form-text contact-form__help" set:html={or(contact.email.help, "We'll never share your email with anyone else.")} />
+        </div>
+        <textarea id="textMessage" name="message" class="form-control contact-form__message"
+          placeholder={or(contact.message.placeholder, 'Write your message here')} style="min-height: 150px" required></textarea>
+        <small style="display: block; font-size: 8pt; opacity: .6" set:html={contact.message.characters.warning.content} />
+        {(form.type === 'checkbox' || form.type === 'legacy') && <>
+          <!-- TODO: Make reCAPTCHA change themes instantly -->
+          <div id="g-recaptcha" class="g-recaptcha contact-form__captcha" data-sitekey={form.siteKey}
+            data-action={form.type === 'checkbox' ? form.action : undefined}></div>
+        </>}
+        {form.type === 'widget' && (
+          <div id="cf-turnstile" class="cf-turnstile contact-form__captcha" data-sitekey={form.siteKey}
+            data-action={form.action} data-theme={form.theme}></div>
+        )}
+        {form.type === 'score' && (
+          <small class="contact-form__captcha-notice" set:html={or(contact.captcha.notice, 'This form is protected by Google Cloud Fraud Defense (reCAPTCHA).')} />
+        )}
+        <div class="d-flex justify-content-end mb-5">
+          <button id="submitButton" type="submit" class="btn contact-form__submit" set:html={or(contact.button.text, 'Send!')} />
+        </div>
+      </form>
+    </div>
+    <div class="row">
+      <div class="contact-content"><Fragment set:html={content} /></div>
+    </div>
+  </div>
+</> : <ContactGuide page={page} />}

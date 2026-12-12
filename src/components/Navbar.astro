@@ -1,0 +1,110 @@
+---
+import LangSwitch from './LangSwitch.astro';
+import { relative, site } from '../site.mjs';
+import { compare, or, view } from '../view.mjs';
+
+const { page } = Astro.props;
+const v = view(page);
+const { navbar, settings, siteTitle, themeName } = v;
+
+const index = site.pages.find(item => item.path === 'index.md');
+const blogHome = index?.layout === 'blog/index' || index?.layout === 'blog';
+const defaultsOf = path => (site.defaults || []).filter(rule => rule.scope.path === path).at(-1)?.values;
+const weblogTitle = String(or(navbar.menu.blog.title, 'weblog')).replace('/', '').replace('ls ', '');
+
+// The path shown beside [ /home ], cut after 70 characters.
+const directory = String(page.url ?? '').replace(v.homePath, '').replaceAll('index.html', '');
+const location = page.url === v.homePath || page.url === v.homePath + 'index.html'
+  ? '~'
+  : page.layout === 'blog/index'
+    ? '~/' + weblogTitle
+    : '~/' + (directory.length > 70 ? directory.slice(0, 70) + '...' : directory);
+
+const avatar = navbar.avatar;
+const images = [avatar.image.front.light, avatar.image.front.dark, avatar.image.back];
+const assets = site.static_files.map(file => file.path);
+const hasAvatar = images.every(image => assets.includes(image));
+const mark = avatar.mark ?? '';
+const imageClass = ['avatar-img', settings.rounding && 'rounding'];
+const button = avatar.open
+  ? { role: 'button', tabindex: '0', 'aria-haspopup': 'dialog', 'aria-label': or(avatar.label, 'Open the avatar picture') }
+  : {};
+const faces = [['light', 'avatarImgLight', images[0]], ['dark', 'avatarImgDark', images[1]]];
+const title = or(navbar.title, themeName);
+
+const menuPages = [...site.pages]
+  .sort((a, b) => compare(a.order, b.order))
+  .filter(item => (!v.multilang || item.lang_code === v.lang)
+    && item.path?.includes('_pages/') && item.published !== false && item.in_menu
+    && !item.url.includes('/tags/') && !item.url.includes('404.html') && !item.layout?.includes('blog/'));
+const hasPub = assets.some(path => path.includes('/pub/'));
+---
+<!-- modal avatar -->
+<div class="modal fade" id="avatarModal" tabindex="-1" aria-label={or(avatar.modal_label, 'Avatar')} aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content bg-transparent border-0 shadow-none">
+      <div class="modal-body d-flex justify-content-center">
+        <img id="modalAvatar" decoding="async" class:list={imageClass}
+          src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="">
+      </div>
+    </div>
+  </div>
+</div>
+<!-- modal avatar -->
+
+<header class="navigation wrap" style={navbar.width ? `--wrap-width: ${navbar.width}px` : undefined}>
+  <div class="topline">
+    <span>{'[ '}<a href={v.homeUrl}>{or(navbar.menu.home.title, '/home')}</a>{` ] ${location}`}</span>
+    <div class="preferences">
+      {v.multilang && <>
+        <LangSwitch page={page} />
+        <span aria-hidden="true">·</span>
+      </>}
+      <button type="button" id="toggle-theme" class="theme-toggle text-link"
+        aria-label={or(navbar.theme_toggle, 'Toggle light/dark theme')}
+        aria-pressed="false"><span class="theme-target-dark">[ {or(navbar.theme_dark, 'dark')} ]</span><span class="theme-target-light">[ {or(navbar.theme_light, 'light')} ]</span></button>
+    </div>
+  </div>
+  <div class="masthead">
+    {hasAvatar ? (
+      <div class:list={['avatar-wrapper', 'site-mark', mark !== '' && 'site-mark--text']}>
+        {faces.map(([theme, id, image]) => (
+          <div class:list={['avatar-flipper', `${theme}-theme`, avatar.open && 'avatar-flipper__open-true', avatar.flip && 'can-flip']} {...button}>
+            <div class="avatar-card">
+              <div class="avatar-front">
+                {mark !== '' && <span class="avatar-mark" aria-hidden="true">{mark}</span>}
+                <img id={id} decoding="async" class:list={imageClass} src={relative(image)} alt={siteTitle}>
+              </div>
+              <div class="avatar-back">
+                <img class:list={imageClass} src={relative(images[2])} loading="lazy" decoding="async" alt="">
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+    ) : <span class="site-mark" aria-hidden="true">{mark !== '' ? mark : '{~}'}</span>}
+    <div>
+      {page.url === v.homePath && page.layout !== 'blog/index'
+        ? <h1 class="title">{title}</h1>
+        : <div class="title">{title}</div>}
+      <p class="description">{or(navbar.description, 'A static site built with Astro')}</p>
+    </div>
+  </div>
+
+  <nav class="menu" role="navigation" aria-label={or(navbar.menu.label, 'Main menu')}>
+    <span class="menu-prefix">{or(navbar.menu.title, 'menu')} »</span>
+    {(defaultsOf('_posts')?.published || blogHome) && (
+      <span class="menu-wrap-link"><a class={v.isWeblog ? 'menu-active' : undefined} href={blogHome ? v.homeUrl : v.blogUrl}
+        aria-current={page.layout === 'blog/index' ? 'page' : undefined}>{weblogTitle}</a></span>
+    )}
+    {defaultsOf('_pixels')?.published && (
+      <span class="menu-wrap-link"><a class={page.url?.includes(v.pixelsPath) ? 'menu-active' : undefined} href={v.pixelsUrl}
+        aria-current={page.url === v.pixelsPath ? 'page' : undefined}>{or(navbar.menu.pixels.title, 'pixels')}</a></span>
+    )}
+    {menuPages.map(item => (
+      <span class="menu-wrap-link"><a class={page.url === item.url ? 'menu-active' : undefined} href={relative(item.url)}
+        aria-current={page.url === item.url ? 'page' : undefined}>{String(item.title ?? '').toLowerCase()}</a></span>
+    ))}
+    {hasPub && <span class="menu-wrap-link"><a href={relative('/pub/')}>{or(navbar.menu.pub.title, 'pub')}</a></span>}
+  </nav>
+</header>

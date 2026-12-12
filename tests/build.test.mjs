@@ -66,3 +66,12 @@ test('registers both dev server middlewares', async () => {
 test('shows the page path in the navbar with its slashes', () => {
   assert.match(read('blog/content-styles-and-codeblocks/index.html'), /~\/blog\/content-styles-and-codeblocks\//);
 });
+
+test('draws pages with Astro components: one weblog link and no leftover template tags', () => {
+  const blog = read('blog/index.html');
+  assert.match(blog, /class="subnav"/);
+  assert.doesNotMatch(blog, />posts<\/a>/);
+  assert.doesNotMatch(read('contact/index.html'), /include contact\//);
+  assert.match(read('contact/index.html'), /function|doPost/);
+  assert.ok(!fs.existsSync('_layouts/default.html') && !fs.existsSync('_includes/layout/head.html'));
+});

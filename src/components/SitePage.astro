@@ -1,16 +1,61 @@
 ---
+// Picks the component for the `layout` of a page.
+import Maintenance from './Maintenance.astro';
+import BlogArchive from './layouts/BlogArchive.astro';
+import BlogIndex from './layouts/BlogIndex.astro';
+import BlogPost from './layouts/BlogPost.astro';
+import BlogTags from './layouts/BlogTags.astro';
+import Contact from './layouts/Contact.astro';
+import Donate from './layouts/Donate.astro';
+import Home from './layouts/Home.astro';
+import Licenses from './layouts/Licenses.astro';
+import PixelPost from './layouts/PixelPost.astro';
+import PixelsIndex from './layouts/PixelsIndex.astro';
+import PostsByTag from './layouts/PostsByTag.astro';
+import Pub from './layouts/Pub.astro';
+import Resume from './layouts/Resume.astro';
 import DefaultLayout from '../layouts/Default.astro';
 import ErrorLayout from '../layouts/Error.astro';
 import PageLayout from '../layouts/Page.astro';
-import { renderPage } from '../site.mjs';
+import { renderPage, site } from '../site.mjs';
+
+// Inside the default layout (navbar and footer).
+const layouts = {
+  'blog/archive': BlogArchive,
+  'blog/index': BlogIndex,
+  'blog/post': BlogPost,
+  'blog/posts_by_tag': PostsByTag,
+  'blog/tags': BlogTags,
+  'pixels/index': PixelsIndex,
+  'pixels/post': PixelPost,
+  contact: Contact,
+  donate: Donate,
+  home: Home,
+  licenses: Licenses,
+};
+// Whole documents.
+const documents = { pub: Pub, resume: Resume };
 
 const { page } = Astro.props;
-const { html, nativeLayout } = await renderPage(page);
+const content = await renderPage(page);
+const name = page.layout;
+const bare = !name || name === 'none';
+if (!bare && !['default', 'error', 'page'].includes(name) && !layouts[name] && !documents[name]) {
+  throw new Error(`Unknown layout "${name}" in ${page.path || page.url}`);
+}
+const screen = site.rawfeed_i18n.screen[page.lang_code] || site.data.screen;
+const maintenance = !bare && screen.maintenance.maintenance.enable === true;
+const Document = documents[name];
+const Layout = layouts[name];
 ---
-{nativeLayout ? (
-  <DefaultLayout page={page}>
-    {nativeLayout === 'error' ? <ErrorLayout page={page} /> :
-      nativeLayout === 'page' ? <PageLayout page={page}><Fragment set:html={html} /></PageLayout> :
-      <Fragment set:html={html} />}
-  </DefaultLayout>
-) : <Fragment set:html={html} />}
+{bare ? <Fragment set:html={content} />
+  : maintenance ? <Maintenance page={page} />
+  : Document ? <Document page={page} />
+  : (
+    <DefaultLayout page={page}>
+      {Layout ? <Layout page={page} content={content} />
+        : name === 'error' ? <ErrorLayout page={page} />
+        : name === 'page' ? <PageLayout page={page}><Fragment set:html={content} /></PageLayout>
+        : <Fragment set:html={content} />}
+    </DefaultLayout>
+  )}

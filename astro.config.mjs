@@ -30,6 +30,8 @@ function servePubFile(req, res, next, prefix) {
 export default defineConfig({
   site: config.url || undefined,
   base: config.baseurl || '/',
+  // Collapse whitespace as HTML does; the default also drops the spaces between elements on new lines.
+  compressHTML: true,
   vite: {
     server: { watch: { ignored: ['**/dist/**'] } },
     plugins: [{

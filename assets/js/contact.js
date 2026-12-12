@@ -2,7 +2,6 @@
 ---
 
 {%- include assigned -%}
-{%- include contact/captcha -%}
 
 document.addEventListener("DOMContentLoaded", () => {
   const form = document.getElementById("contactForm");

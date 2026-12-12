@@ -1,0 +1,21 @@
+---
+import { or, view } from '../view.mjs';
+
+const { page } = Astro.props;
+const { search } = view(page).blog;
+---
+{search.enable && (
+  <div id="blog-search" class="blog-search" hidden>
+    <div class="blog-search__wrap">
+      <input id="blog-search__input" type="search" class="blog-search__input"
+        placeholder={search.placeholder ?? ''} aria-label={search.placeholder ?? ''}>
+      <button id="blog-search__btn-clean" class="blog-search__btn-clean text-link" type="button">{search.button_clean.text}</button>
+    </div>
+
+    <div id="blog-search__results-wrap" hidden>
+      <h2 class="blog-subtitle" aria-live="polite"></h2>
+      <p id="blog-search__no-results" hidden>{or(search.no_results, 'No results found')}</p>
+      <ul id="blog-search__results" class="blog-list"></ul>
+    </div>
+  </div>
+)}

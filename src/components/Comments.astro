@@ -1,0 +1,48 @@
+---
+// Disqus or Giscus, in production builds only.
+import { relative } from '../site.mjs';
+import { or, production, view } from '../view.mjs';
+
+const { page } = Astro.props;
+const v = view(page);
+const comments = v.blog.post.comments;
+const visible = page.comments !== false && production();
+const disqus = visible && comments.provider === 'disqus' && comments.disqus.shortname !== '';
+const giscus = visible && comments.provider === 'giscus' && comments.giscus.repo !== '' && comments.giscus.category_id !== '';
+const g = comments.giscus || {};
+const title = or(comments.title, 'comments');
+---
+{disqus && (
+  <div class="row comments">
+    <h1 class="comments-title">[&nbsp;<Fragment set:html={title} />&nbsp;]</h1>
+    <div class="comments-content">
+      <div id="disqus_thread"></div>
+      <script is:inline src={relative(v.jsPath + 'discus.js')}></script>
+      <noscript>Please enable JavaScript to view the{' '}
+        <a href="https://disqus.com/?ref_noscript" rel="nofollow">comments powered by Disqus.</a>
+      </noscript>
+    </div>
+  </div>
+)}
+{giscus && (
+  <div id="giscus" class="row comments" data-theme-light={or(g.theme_light, 'noborder_light')} data-theme-dark={or(g.theme_dark, 'noborder_gray')}>
+    <h1 class="comments-title">[&nbsp;<Fragment set:html={title} />&nbsp;]</h1>
+    <div class="row comments-content">
+      <script is:inline
+        src="https://giscus.app/client.js"
+        data-repo={g.repo ?? ''}
+        data-repo-id={g.repo_id ?? ''}
+        data-repo-category={g.repo_category ?? ''}
+        data-category-id={g.category_id ?? ''}
+        data-mapping={or(g.mapping, 'pathname')}
+        data-strict="0"
+        data-reactions-enabled={String(or(g.reactions_enabled, 1))}
+        data-emit-metadata="0"
+        data-input-position="bottom"
+        data-theme={or(g.theme_light, 'light')}
+        data-lang={or(g.lang, 'en')}
+        crossorigin="anonymous"
+        async></script>
+    </div>
+  </div>
+)}

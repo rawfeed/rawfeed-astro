@@ -1,0 +1,36 @@
+---
+import Footer from './Footer.astro';
+import Head from './Head.astro';
+import { markdown, relative, site } from '../site.mjs';
+import { view } from '../view.mjs';
+
+const { page } = Astro.props;
+const v = view(page);
+const { maintenance, settings } = v;
+const font = settings.font || {};
+const screen = site.rawfeed_i18n.screen[page.lang_code] || site.data.screen;
+---
+<!doctype html>
+<html lang={v.htmlLang} data-theme="light">
+  <Head page={page} />
+  <body>
+    <div class="mt-4 maintenance" style={`font-family: ${font.style ?? ''} !important; font-size: ${font.size ?? ''} !important; letter-spacing:${font.spacing ?? ''} !important;`}>
+      <div class="container">
+        {maintenance.gif !== '' && (
+          <div class="row">
+            <div class="col-sm text-center">
+              <img class="maintenance-gif" src={relative(maintenance.gif)} decoding="async" alt="under maintenance">
+            </div>
+          </div>
+        )}
+        <div class="row mt-5 text-center">
+          <h1 class="maintenance-title">[&nbsp;<Fragment set:html={maintenance.title} />&nbsp;]</h1>
+        </div>
+        <div class="row text-center">
+          <h3 class="maintenance-subtitle" set:html={markdown(maintenance.subtitle)} />
+        </div>
+      </div>
+    </div>
+    <Footer screen={screen} />
+  </body>
+</html>

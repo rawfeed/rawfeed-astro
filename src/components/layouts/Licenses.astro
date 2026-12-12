@@ -1,0 +1,10 @@
+---
+import { boxClasses, view } from '../../view.mjs';
+
+const { page, content } = Astro.props;
+const title = String(page.title ?? '');
+---
+<div class:list={['licenses', ...boxClasses(view(page).settings)]}>
+  <h1 class="licenses-title" set:html={title.slice(0, 1).toUpperCase() + title.slice(1)} />
+  <div class="licenses-content"><Fragment set:html={content} /></div>
+</div>

@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import matter from 'gray-matter';
 import * as sass from 'sass';
+import { captcha } from '../../integrations.mjs';
 import { files, liquid, preparePosts, site } from '../../site.mjs';
 
 const renderable = file => /^(js\/.*\.js|json\/blog_search\.json)$/.test(file);
@@ -31,5 +32,14 @@ export async function GET({ props: { file, lang } }) {
   if (!renderable(file)) return new Response(bytes, { headers });
   if (file === "json/blog_search.json") await preparePosts();
   const template = bytes.toString().replace(/^---[ \t]*\r?\n[\s\S]*?^---[ \t]*(?:\r?\n|$)/m, (header, offset) => offset === 0 ? '' : header);
-  return new Response(await liquid(template, { lang_code: lang }), { headers });
+  // The contact script needs the captcha settings of its language.
+  const form = captcha((site.rawfeed_i18n.screen[lang] || site.data.screen).head.head);
+  const locals = {
+    captcha_apps_script_url: form.appsScriptUrl,
+    captcha_provider: form.provider,
+    captcha_type: form.type,
+    captcha_site_key: form.siteKey,
+    captcha_action: form.action,
+  };
+  return new Response(await liquid(template, { lang_code: lang }, '', locals), { headers });
 }

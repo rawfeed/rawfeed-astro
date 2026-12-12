@@ -1,0 +1,35 @@
+---
+import { localizedDate } from '../../site.mjs';
+import { relative } from '../../site.mjs';
+import { boxClasses, isoDate, view } from '../../view.mjs';
+
+const { page, content } = Astro.props;
+const v = view(page);
+const image = page.image;
+---
+<article class:list={['pixel', ...boxClasses(v.settings)]} itemscope itemtype="http://schema.org/BlogPosting">
+  <div class="row">
+
+    <header class="pixel-header">
+      <h1 class="pixel-title p-name" itemprop="name headline">»&nbsp;{page.title}</h1>
+
+      <div class="row pixel-meta">
+        <div class="col-sm d-flex justify-content-start">
+          <time class="dt-published" datetime={isoDate(page.date)} itemprop="datePublished">{localizedDate(page.date, page.lang_code)}</time>
+        </div>
+      </div>
+
+      {image?.path && (
+        <div class="pixel-image">
+          <figure style={image.width ? `width: ${image.width} !important;` : undefined}>
+            <img src={relative(image.path)} alt={page.title} decoding="async" fetchpriority="high">
+            {image.caption && <figcaption>{image.caption}</figcaption>}
+          </figure>
+        </div>
+      )}
+
+    </header>
+
+    <div class="e-content pixel-content" itemprop="articleBody"><Fragment set:html={content} /></div>
+  </div>
+</article>

@@ -167,19 +167,29 @@ const markdown = (value) =>
   markdownParser
     .parse(String(value ?? ""))
     .replace(KRAMDOWN_TARGET, '$1 target="_blank" rel="noopener noreferrer">$2</a>');
+export const tagUrl = (name, lang) =>
+  relative(
+    prefix(lang || defaultLang) +
+      (config["jekyll-archives"]?.permalinks?.tag || "/blog/tags/:name/").replace(":name", name),
+  );
+export function readingTime(value, lang) {
+  const settings =
+    site.rawfeed_i18n.screen[lang]?.blog?.blog?.post?.reading_time || {};
+  const words = String(value ?? "").trim().split(/\s+/).length;
+  const minutes = Math.floor(words / (settings.words_per_minute || 180));
+  const messages = settings.message || ["Read this post in", "Read this post in less than"];
+  const units = settings.minutes_label || ["minute", "minutes"];
+  return [messages[minutes ? 0 : 1], minutes || 1, units[minutes > 1 ? 1 : 0]].join(" ");
+}
+// Liquid is used by the content only (posts and pages with {% include markdown/... %} and
+// {% highlight %}), the scripts in assets/js and the feeds. Pages are Astro components.
 const engine = new Liquid({
   root: "_includes",
   dynamicPartials: false,
   jekyllInclude: true,
 });
 for (const [name, filter] of Object.entries({
-  tag_url: (name, lang) =>
-    relative(
-      prefix(lang || defaultLang) +
-        (
-          config["jekyll-archives"]?.permalinks?.tag || "/blog/tags/:name/"
-        ).replace(":name", name),
-    ),
+  tag_url: (name, lang) => tagUrl(name, lang),
   relative_url: relative,
   absolute_url: absolute,
   markdownify: markdown,
@@ -192,23 +202,7 @@ for (const [name, filter] of Object.entries({
       .trim(),
   date_to_xmlschema: (value) => new Date(value).toISOString(),
   reading_time: function (value) {
-    const lang = this.context.getSync(["page", "lang_code"]);
-    const settings =
-      site.rawfeed_i18n.screen[lang]?.blog?.blog?.post?.reading_time || {};
-    const words = String(value ?? "")
-      .trim()
-      .split(/\s+/).length;
-    const minutes = Math.floor(words / (settings.words_per_minute || 180));
-    const messages = settings.message || [
-      "Read this post in",
-      "Read this post in less than",
-    ];
-    const units = settings.minutes_label || ["minute", "minutes"];
-    return [
-      messages[minutes ? 0 : 1],
-      minutes || 1,
-      units[minutes > 1 ? 1 : 0],
-    ].join(" ");
+    return readingTime(value, this.context.getSync(["page", "lang_code"]));
   },
   with_class: (value, className) =>
     String(value ?? "").trim()
@@ -291,31 +285,35 @@ engine.registerTag("highlight", {
     throw new Error("Missing endhighlight");
   },
   render() {
-    const lines = this.code.replace(/^\n|\n$/g, "").split("\n");
-    const code = lines
-      .map((line, index) =>
-        this.markedLines.includes(index + 1)
-          ? "<mark>" + highlight(line, this.language) + "</mark>"
-          : highlight(line, this.language),
-      )
-      .join("\n");
-    const numbers = lines.map((_, index) => index + 1).join("\n");
-    const body = this.lineNumbers
-      ? '<table class="rouge-table"><tbody><tr><td class="rouge-gutter"><pre class="lineno">' +
-        numbers +
-        '</pre></td><td class="code"><pre>' +
-        code +
-        "</pre></td></tr></tbody></table>"
-      : "<pre><code>" + code + "</code></pre>";
-    return (
-      '<figure class="highlight language-' +
-      escape(this.language) +
-      '">' +
-      body +
-      "</figure>"
-    );
+    return highlightBlock(this.code, this.language, this.lineNumbers, this.markedLines);
   },
 });
+
+export function highlightBlock(code, language, lineNumbers, marked = []) {
+  const lines = code.replace(/^\n|\n$/g, "").split("\n");
+  const body_ = lines
+    .map((line, index) =>
+      marked.includes(index + 1)
+        ? "<mark>" + highlight(line, language) + "</mark>"
+        : highlight(line, language),
+    )
+    .join("\n");
+  const numbers = lines.map((_, index) => index + 1).join("\n");
+  const body = lineNumbers
+    ? '<table class="rouge-table"><tbody><tr><td class="rouge-gutter"><pre class="lineno">' +
+      numbers +
+      '</pre></td><td class="code"><pre>' +
+      body_ +
+      "</pre></td></tr></tbody></table>"
+    : "<pre><code>" + body_ + "</code></pre>";
+  return (
+    '<figure class="highlight language-' +
+    escape(language) +
+    '">' +
+    body +
+    "</figure>"
+  );
+}
 
 const language = data.generic.layout?.language || {};
 const defaultLang = (language.default || "en-US").toLowerCase();
@@ -702,21 +700,8 @@ export function preparePosts() {
   return renderedPosts;
 }
 
+// The rendered Markdown (and its shortcodes) of a page; SitePage.astro puts it in its layout.
 export async function renderPage(page) {
   await preparePosts();
-  let content = page.content ?? (await renderContent(page));
-  let layout = page.layout;
-  while (layout && layout !== "none") {
-    const screen = site.rawfeed_i18n.screen[page.lang_code] || site.data.screen;
-    if (["default", "error", "page"].includes(layout)) {
-      if (screen.maintenance.maintenance.enable === true) {
-        return { html: await liquid("{% include layout/maintenance.html %}", page), nativeLayout: null };
-      }
-      return { html: content, nativeLayout: layout };
-    }
-    const template = matter(read("_layouts/" + layout + ".html"));
-    content = await liquid(template.content, page, content);
-    layout = template.data.layout;
-  }
-  return { html: content, nativeLayout: null };
+  return page.content ?? (await renderContent(page));
 }

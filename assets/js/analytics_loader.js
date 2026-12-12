@@ -1,4 +1,4 @@
-// Loads the analytics scripts listed in data-items (JSON, made by _includes/layout/analytics).
+// Loads the analytics scripts listed in data-items (JSON, made by src/integrations.mjs).
 // Used when there is no consent banner; with the banner, consent.js does this after "Accept".
 (function () {
   var self = document.currentScript;

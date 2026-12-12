@@ -1,0 +1,52 @@
+---
+// `archive_by: year` groups the posts by year; `archive_by: category` by category.
+import { localizedDate, relative, site, slug } from '../../site.mjs';
+import { boxClasses, compare, isoDate, or, view } from '../../view.mjs';
+
+const { page } = Astro.props;
+const v = view(page);
+const { archive } = v.blog;
+const own = posts => v.multilang ? posts.filter(post => post.lang_code === v.lang) : posts;
+const byCategory = page.archive_by === 'category';
+
+let groups;
+if (byCategory) {
+  const codes = v.langList.map(item => item.code.toLowerCase());
+  groups = Object.keys(site.categories)
+    .filter(name => !codes.includes(name) && own(site.categories[name]).length > 0)
+    .sort(compare)
+    .map(name => ({ name, id: 'category-' + slug(name), posts: own(site.categories[name]) }));
+} else {
+  groups = Object.entries(Object.groupBy(own(site.posts), post => new Date(post.date).getFullYear()))
+    .sort(([, a], [, b]) => new Date(b[0].date) - new Date(a[0].date))
+    .map(([name, posts]) => ({ name, id: 'year-' + name, posts }));
+}
+---
+<div class:list={['container', 'archive', ...boxClasses(v.settings)]}>
+  {page.description && (
+    <div class="row">
+      <div class="archive__description"><span>»&nbsp;</span>{page.description}</div>
+    </div>
+  )}
+
+  <div class="row">
+    <h1 class="archive__title">[&nbsp;<Fragment set:html={byCategory ? or(archive?.categories_title, 'categories') : or(archive?.title, 'archive')} />&nbsp;]</h1>
+    {groups.length === 0 && <p set:html={or(archive?.empty, 'No posts yet.')} />}
+    <ul class="archive__index">
+      {groups.map(group => (
+        <li class="archive__index-item"><a href={'#' + group.id}>{group.name}</a>{!byCategory && <>{' '}<small>({group.posts.length})</small></>}</li>
+      ))}
+    </ul>
+    {groups.map(group => <>
+      <h2 class="archive__group" id={group.id}>{group.name} <small>({group.posts.length})</small></h2>
+      <ul class="blog-list archive__list">
+        {group.posts.map(post => (
+          <li class="blog-list__item">
+            <time class="blog-list__meta" datetime={isoDate(post.date)}>{localizedDate(post.date, page.lang_code)}</time>
+            <a class="blog-list__link" href={relative(post.url)}>{post.title}</a>
+          </li>
+        ))}
+      </ul>
+    </>)}
+  </div>
+</div>

@@ -87,7 +87,6 @@ const BACKUP_FOLDERS = [
   "_data",
   "_sass",
   "_includes",
-  "_layouts",
   "blog",
   "pixels",
   "_config.yml",

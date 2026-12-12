@@ -1,0 +1,34 @@
+---
+import Paginator from '../Paginator.astro';
+import { localizedDate, site } from '../../site.mjs';
+import { relative } from '../../site.mjs';
+import { boxClasses, isoDate, or, view } from '../../view.mjs';
+
+const { page } = Astro.props;
+const v = view(page);
+const { blog } = v;
+// With several languages, only the posts of this page's language are listed.
+const langPosts = v.multilang ? site.posts.filter(post => post.lang_code === v.lang) : site.posts;
+const paginated = page.pagination?.enabled === true && site.pagination?.enabled === true;
+const count = paginated ? page.paginator.total_posts : langPosts.length;
+const posts = paginated ? page.paginator.posts : langPosts;
+---
+<div id="blog" class:list={['blog', ...boxClasses(v.settings)]}>
+  <div id="posts">
+    <h2 class="blog-subtitle">[ {or(blog.subtitle, 'posts')}: {count} ]</h2>
+    {langPosts.length > 0 && (
+      <ul class="blog-list">
+        {posts.map(post => (
+          <li class="blog-list__item">
+            <time class="blog-list__meta" datetime={isoDate(post.date)}>{localizedDate(post.date, page.lang_code)}</time>
+            <div>
+              <a class="blog-list__link" href={relative(post.url)}>{post.title}</a>
+              {post.draft && <>{' '}<span class="draft-badge">[&nbsp;<Fragment set:html={or(blog.draft_badge, 'this is a draft')} />&nbsp;]</span></>}
+            </div>
+          </li>
+        ))}
+      </ul>
+    )}
+    <Paginator page={page} />
+  </div>
+</div>

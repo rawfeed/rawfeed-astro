@@ -1,0 +1,27 @@
+---
+// Language selector, only with two or more languages. Each one links to the translation of the
+// current page; without one, a post goes to that language's blog and any other page to its home.
+import { relative } from '../site.mjs';
+import { or, view } from '../view.mjs';
+
+const { page } = Astro.props;
+const v = view(page);
+const label = or(v.navbar.language?.label, 'Language');
+const target = code => {
+  if (page.translations?.[code]) return page.translations[code];
+  const paths = v.i18n.paths[code];
+  return page.layout === 'blog/post' ? or(paths.blog, paths.home) : paths.home;
+};
+---
+<nav class="lang-switch" aria-label={label}>
+  <details>
+    <summary class="text-link" aria-label={`${label}: ${v.langInfo.label}`}>[ {v.langInfo.code.toUpperCase()} ]</summary>
+    <ul class="lang-switch__list">
+      {v.langList.map(item => (
+        <li>{item.code === v.lang
+          ? <span class="lang-switch__current" lang={item.bcp47} aria-current="true">{item.label}</span>
+          : <a href={relative(target(item.code))} lang={item.bcp47} hreflang={item.bcp47}>{item.label}</a>}</li>
+      ))}
+    </ul>
+  </details>
+</nav>

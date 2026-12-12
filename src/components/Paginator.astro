@@ -1,0 +1,29 @@
+---
+import { site } from '../site.mjs';
+import { view } from '../view.mjs';
+
+const { page } = Astro.props;
+const { pagination } = view(page).blog;
+const paginator = page.paginator;
+const show = page.pagination?.enabled === true && site.pagination?.enabled === true && paginator?.total_pages > 1;
+const href = path => (site.url ?? '') + (site.baseurl ?? '') + path;
+---
+{show && (
+  <nav>
+    <ul class="pagination justify-content-center blog-pagination">
+      {paginator.previous_page && (
+        <li class="page-item">
+          <a class="page-link blog-pagination__newer" href={href(paginator.previous_page_path)}>&larr;&nbsp;<Fragment set:html={pagination.newer_text} /></a>
+        </li>
+      )}
+      <li class="page-item">
+        <span class="page-link blog-pagination__counter">&nbsp;[&nbsp;<Fragment set:html={`${pagination.counter[0]} ${paginator.page} ${pagination.counter[1]} ${paginator.total_pages}`} />&nbsp;]&nbsp;</span>
+      </li>
+      {paginator.next_page && (
+        <li class="page-item">
+          <a class="page-link blog-pagination__older" href={href(paginator.next_page_path)}><Fragment set:html={pagination.older_text} />&nbsp;&rarr;</a>
+        </li>
+      )}
+    </ul>
+  </nav>
+)}
