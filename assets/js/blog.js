@@ -115,7 +115,11 @@ function updateWeblogNavigation() {
   document.querySelectorAll(".subnav a:not([target])").forEach((link) => {
     const isSearch = link.id === "blog-search__btn";
     const target = new URL(link.href);
-    const active = target.pathname === url.pathname && (isSearch ? searchOpen : !searchOpen);
+    // The page of a tag or category also marks its index (tags, categories) as the current section.
+    const view = document.getElementById("weblog-content")?.dataset.view || "";
+    const section = !isSearch && /^blog\/posts_by_(tag|category)$/.test(view) &&
+      url.pathname.startsWith(target.pathname);
+    const active = section || target.pathname === url.pathname && (isSearch ? searchOpen : !searchOpen);
     link.classList.toggle("menu-active", active);
     if (active) link.setAttribute("aria-current", "page");
     else link.removeAttribute("aria-current");
@@ -136,7 +140,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   let pending;
   let currentPage = location.pathname + location.search;
-  const views = ["blog/index", "blog/tags", "blog/posts_by_tag", "blog/archive"];
+  const views = ["blog/index", "blog/tags", "blog/posts_by_tag", "blog/posts_by_category", "blog/archive"];
 
   function initializeView() {
     updateWeblogNavigation();
@@ -205,7 +209,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!link || event.defaultPrevented || event.button !== 0 || event.metaKey ||
         event.ctrlKey || event.shiftKey || event.altKey || link.target || link.hasAttribute("download")) return;
     const eligible = submenu.contains(link) || panel.contains(link) &&
-      link.matches(".tags__list__link, .blog-pagination a[href]:not([href^='#'])");
+      link.matches(".term-index__link:not([href^='#']), .term-back__link, .blog-pagination a[href]:not([href^='#'])");
     if (!eligible || link.origin !== location.origin) return;
     event.preventDefault();
     navigate(new URL(link.href), true);

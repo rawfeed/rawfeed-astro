@@ -1,0 +1,11 @@
+---
+// The index at the top of the tags, categories and archive pages: each term and its number of posts.
+const { items, label } = Astro.props;
+---
+<ul class="term-index" aria-label={label}>
+  {items.map(item => (
+    <li class="term-index__item">
+      <a class="term-index__link" href={item.href}>{item.name}</a>{' '}<small>({item.count})</small>
+    </li>
+  ))}
+</ul>

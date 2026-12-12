@@ -11,7 +11,7 @@ import Home from './layouts/Home.astro';
 import Licenses from './layouts/Licenses.astro';
 import PixelPost from './layouts/PixelPost.astro';
 import PixelsIndex from './layouts/PixelsIndex.astro';
-import PostsByTag from './layouts/PostsByTag.astro';
+import PostsByTerm from './layouts/PostsByTerm.astro';
 import Pub from './layouts/Pub.astro';
 import Resume from './layouts/Resume.astro';
 import DefaultLayout from '../layouts/Default.astro';
@@ -24,7 +24,8 @@ const layouts = {
   'blog/archive': BlogArchive,
   'blog/index': BlogIndex,
   'blog/post': BlogPost,
-  'blog/posts_by_tag': PostsByTag,
+  'blog/posts_by_category': PostsByTerm,
+  'blog/posts_by_tag': PostsByTerm,
   'blog/tags': BlogTags,
   'pixels/index': PixelsIndex,
   'pixels/post': PixelPost,

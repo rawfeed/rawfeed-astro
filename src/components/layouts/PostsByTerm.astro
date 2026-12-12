@@ -1,10 +1,20 @@
 ---
+// The posts of one tag (layout blog/posts_by_tag) or one category (blog/posts_by_category).
 import PostItem from '../PostItem.astro';
+import { relative } from '../../site.mjs';
 import { boxClasses, or, view } from '../../view.mjs';
 
 const { page } = Astro.props;
 const v = view(page);
 const { blog } = v;
+const byCategory = page.layout === 'blog/posts_by_category';
+const title = byCategory
+  ? or(blog.post.posts_by_categories?.title, 'posts by category')
+  : or(blog.post.posts_by_tags?.title, 'posts by tag');
+// Back to the index of every tag or category.
+const back = byCategory
+  ? { href: relative(page.url.replace(/[^/]+\/$/, '')), text: or(blog.archive?.back_categories, 'all categories') }
+  : { href: v.tagsUrl, text: or(blog.archive?.back_tags, 'all tags') };
 const perPage = Number(or(blog.tags.per_page, 0)) || 0;
 const paging = perPage > 0 ? {
   'data-per-page': String(perPage),
@@ -17,7 +27,7 @@ const paging = perPage > 0 ? {
 <div class:list={['container', 'posts_by_tag', ...boxClasses(v.settings)]}>
   <div class="row">
     <h1 class="posts_by_tag__title">
-      <span>[&nbsp;<Fragment set:html={blog.post.posts_by_tags.title} />:&nbsp;</span>
+      <span>[&nbsp;<Fragment set:html={title} />:&nbsp;</span>
       {page.title}<span>&nbsp;]</span>
     </h1>
 
@@ -27,5 +37,6 @@ const paging = perPage > 0 ? {
       ))}
     </ul>
 
+    <p class="term-back"><a class="term-back__link" href={back.href}>←&nbsp;<Fragment set:html={back.text} /></a></p>
   </div>
 </div>

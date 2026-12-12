@@ -52,17 +52,8 @@
     margin-bottom: 30px;
   }
 
-  &__index {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px 16px;
-    padding-left: 0.75rem; // same inset as the .row columns of the lists below
-    margin-bottom: 24px;
-  }
-
   // %markdown draws a disc on every li (`list-style: disc !important`); these lists have no bullets.
-  li,
-  &__index-item {
+  li {
     list-style: none !important;
   }
 
@@ -80,4 +71,27 @@
       color: var(--text-muted-color);
     }
   }
+}
+
+// The index of the tags, categories and archive pages: "name (count)" for each term.
+.term-index {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  padding-left: 0.75rem !important; // same inset as the .row columns of the lists below
+  margin-bottom: 24px;
+
+  li {
+    list-style: none !important;
+  }
+
+  small {
+    color: var(--text-muted-color);
+  }
+}
+
+// "← all tags" / "← all categories" below the posts of a tag or category.
+.term-back {
+  margin-top: 20px;
+  font-size: 13px;
 }

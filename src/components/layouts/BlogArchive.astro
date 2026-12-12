@@ -1,7 +1,9 @@
 ---
-// `archive_by: year` groups the posts by year; `archive_by: category` by category.
+// `archive_by: year` lists the posts grouped by year, with the years on top.
+// `archive_by: category` lists the categories; each one has a page of its own with its posts.
 import PostItem from '../PostItem.astro';
-import { site, slug } from '../../site.mjs';
+import TermIndex from '../TermIndex.astro';
+import { relative, site, slug } from '../../site.mjs';
 import { boxClasses, compare, or, view } from '../../view.mjs';
 
 const { page } = Astro.props;
@@ -10,6 +12,7 @@ const { archive } = v.blog;
 const own = posts => v.multilang ? posts.filter(post => post.lang_code === v.lang) : posts;
 const byCategory = page.archive_by === 'category';
 
+const title = byCategory ? or(archive?.categories_title, 'categories') : or(archive?.title, 'archive');
 let groups;
 if (byCategory) {
   const codes = v.langList.map(item => item.code.toLowerCase());
@@ -31,14 +34,14 @@ if (byCategory) {
   )}
 
   <div class="row">
-    <h1 class="archive__title">[&nbsp;<Fragment set:html={byCategory ? or(archive?.categories_title, 'categories') : or(archive?.title, 'archive')} />&nbsp;]</h1>
+    <h1 class="archive__title">[&nbsp;<Fragment set:html={title} />&nbsp;]</h1>
     {groups.length === 0 && <p set:html={or(archive?.empty, 'No posts yet.')} />}
-    <ul class="archive__index">
-      {groups.map(group => (
-        <li class="archive__index-item"><a href={'#' + group.id}>{group.name}</a>{!byCategory && <>{' '}<small>({group.posts.length})</small></>}</li>
-      ))}
-    </ul>
-    {groups.map(group => <>
+    <TermIndex label={title} items={groups.map(group => ({
+      name: group.name,
+      href: byCategory ? relative(page.url + slug(group.name) + '/') : '#' + group.id,
+      count: group.posts.length,
+    }))} />
+    {!byCategory && groups.map(group => <>
       <h2 class="archive__group" id={group.id}>{group.name} <small>({group.posts.length})</small></h2>
       <ul class="blog-list archive__list">
         {group.posts.map(post => (

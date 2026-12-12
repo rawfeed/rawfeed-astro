@@ -572,6 +572,26 @@ for (const code of codes) {
           ),
       });
     }
+  // One page per category, under the categories page (layout blog/archive, archive_by: category).
+  const categoriesPage = pages.find(
+    (page) => page.layout === "blog/archive" && page.archive_by === "category" && page.lang_code === code,
+  );
+  if (postsEnabled && categoriesPage) {
+    const langCodes = codes.map((item) => item.toLowerCase());
+    const names = [...new Set(local.flatMap((post) => post.categories))]
+      .filter((name) => !langCodes.includes(String(name).toLowerCase()));
+    for (const name of names)
+      routes.push({
+        layout: "blog/posts_by_category",
+        title: name,
+        category: name,
+        posts: local
+          .filter((post) => post.categories.includes(name))
+          .sort((a, b) => new Date(b.date) - new Date(a.date)),
+        lang_code: code,
+        url: categoriesPage.url.replace(/\/?$/, "/") + slug(name) + "/",
+      });
+  }
   for (const page of pages.filter(
     (page) => page.layout === "blog/index" && page.lang_code === code,
   )) {

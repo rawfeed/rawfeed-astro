@@ -12,6 +12,8 @@ In `_data/generic.yml`, `layout.language.default` sets the language used by file
 
 In `_data/screen/blog.yml`, `blog.list.description` and `blog.list.tags` show each post's `description` and tags below its title in the post lists: the blog, the tag pages, the archive and the categories. Set either to `false` to hide it.
 
+The tags page and the categories page (`_pages/categories.md`) list each term with its number of posts; each term has a page of its own with its posts, such as `/blog/categories/<name>/`. The archive page (`_pages/archive.md`) lists the years on top and the posts of each year below.
+
 Tune fonts, width, rounding, colors, and navigation in `_data/`. Sass is in `_sass/`, and browser behavior is in `assets/js/`.
 
 Configure search and comments in `_data/screen/blog.yml`, contact forms, CAPTCHA, analytics, and CSP in `_data/screen/head.yml`, and cookie consent in `_data/screen/footer.yml`. Fill in the credentials for any integration before publishing. `npm run rawfeed -- doctor` reports incomplete settings.

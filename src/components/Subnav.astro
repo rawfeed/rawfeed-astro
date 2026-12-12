@@ -6,7 +6,9 @@ import { compare, or, view } from '../view.mjs';
 const { page } = Astro.props;
 const v = view(page);
 const menu = v.navbar.menu.blog;
-const onTags = page.url === v.tagsPath || page.url === v.tagsPath + 'index.html';
+const onTags = page.url === v.tagsPath || page.url === v.tagsPath + 'index.html' || page.layout === 'blog/posts_by_tag';
+// A category page is under its index page.
+const current = item => page.url === item.url || (page.layout === 'blog/posts_by_category' && page.url.startsWith(item.url));
 const extra = site.pages
   .filter(item => item.layout === 'blog/archive')
   .sort((a, b) => compare(a.order, b.order))
@@ -17,8 +19,8 @@ const search = page.layout === 'blog/index' ? { 'aria-controls': 'blog-search', 
   {v.blog.search.enable && <a id="blog-search__btn" href={v.searchUrl} {...search}>{or(menu.search.title, 'search')}</a>}
   <a href={v.tagsUrl} class={onTags ? 'menu-active' : undefined} aria-current={onTags ? 'page' : undefined}>{or(menu.tags.title, 'tags')}</a>
   {extra.map(item => (
-    <a class={page.url === item.url ? 'menu-active' : undefined} href={relative(item.url)}
-      aria-current={page.url === item.url ? 'page' : undefined}>{String(item.title ?? '').toLowerCase()}</a>
+    <a class={current(item) ? 'menu-active' : undefined} href={relative(item.url)}
+      aria-current={current(item) ? 'page' : undefined}>{String(item.title ?? '').toLowerCase()}</a>
   ))}
   <a href={v.feedUrl} target="_blank" rel="noopener">{or(menu.feed.title, 'feed')}</a>
 </nav>

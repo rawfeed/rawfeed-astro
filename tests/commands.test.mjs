@@ -303,7 +303,7 @@ test("hides the description and tags of the blog list when blog.list turns them 
   assert.doesNotMatch(file("dist/blog/index.html"), /blog-list__(description|tags)/);
 });
 
-test("uses the same post item in the blog, tag, archive and categories lists", (t) => {
+test("uses the same index and post item in the tag, category and archive pages", (t) => {
   const { root, run, file } = site(t);
   fs.symlinkSync(path.resolve("node_modules"), path.join(root, "node_modules"), "junction");
   for (const name of ["archive", "categories"]) {
@@ -314,7 +314,18 @@ test("uses the same post item in the blog, tag, archive and categories lists", (
     fs.writeFileSync(page, source);
   }
   run(["build"]);
-  for (const name of ["blog", "blog/tags/chart", "archive", "categories"]) {
+  // The categories page lists the categories; each one has a page of its own.
+  const categories = file("dist/categories/index.html");
+  assert.match(categories, /<a class="term-index__link" href="\/categories\/codeblocks\/">codeblocks<\/a> <small>\(2\)<\/small>/);
+  assert.doesNotMatch(categories, /blog-list__item/);
+  const category = file("dist/categories/codeblocks/index.html");
+  assert.equal(category.match(/class="blog-list__item/g).length, 2);
+  assert.match(category, /class="term-back__link" href="\/categories\/"/);
+  assert.match(category, /class="menu-active" href="\/categories\/"/);
+  assert.match(file("dist/blog/tags/index.html"), /href="\/blog\/tags\/chart\/">chart<\/a> <small>\(2\)<\/small>/);
+  assert.match(file("dist/blog/tags/chart/index.html"), /class="term-back__link" href="\/blog\/tags\/"/);
+  assert.match(file("dist/archive/index.html"), /href="#year-2025">2025<\/a> <small>\(\d+\)<\/small>/);
+  for (const name of ["blog", "blog/tags/chart", "archive", "categories/codeblocks"]) {
     const html = file(`dist/${name}/index.html`);
     // The title link is inside a block of its own, so its hover background covers only the text.
     assert.match(html, /<div>\s*<a class="(blog-list__link|posts_by_tag__list__link)"/, name);
