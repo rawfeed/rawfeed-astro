@@ -3,6 +3,9 @@
 # section: [blog]
 blog:
   subtitle: "posts"
+  list: # post lists: blog, tag pages, archive and categories
+    description: true # the `description` of each post below its title
+    tags: true # the tags of each post, on the line below
   archive: # the /archive/ and /categories/ pages (see _pages/archive.md, _pages/categories.md)
     title: "archive"
     categories_title: "categories"

@@ -1,6 +1,6 @@
 ---
-import { localizedDate, relative } from '../../site.mjs';
-import { boxClasses, isoDate, or, view } from '../../view.mjs';
+import PostItem from '../PostItem.astro';
+import { boxClasses, or, view } from '../../view.mjs';
 
 const { page } = Astro.props;
 const v = view(page);
@@ -23,11 +23,7 @@ const paging = perPage > 0 ? {
 
     <ul class="blog-list posts_by_tag__list" {...paging}>
       {page.posts.map(post => (
-        <li class="blog-list__item posts_by_tag__list__item">
-          <time class="blog-list__meta" datetime={isoDate(post.date)}>{localizedDate(post.date, page.lang_code)}</time>
-          <a class="posts_by_tag__list__link" href={relative(post.url)} set:html={post.title} />
-          {post.draft && <span class="draft-badge">[&nbsp;<Fragment set:html={or(blog.draft_badge, 'this is a draft')} />&nbsp;]</span>}
-        </li>
+        <PostItem page={page} post={post} itemClass="posts_by_tag__list__item" linkClass="posts_by_tag__list__link" />
       ))}
     </ul>
 

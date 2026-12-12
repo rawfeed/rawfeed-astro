@@ -287,3 +287,38 @@ test("shows the pub menu link only when pub/ has published files", (t) => {
   );
   assert.equal(fs.existsSync(path.join(root, "dist/pub/.hidden")), false);
 });
+
+test("hides the description and tags of the blog list when blog.list turns them off", (t) => {
+  const { root, run, file } = site(t);
+  fs.symlinkSync(path.resolve("node_modules"), path.join(root, "node_modules"), "junction");
+  const settings = path.join(root, "_data/screen/blog.yml");
+  fs.writeFileSync(
+    settings,
+    file("_data/screen/blog.yml")
+      .replace("    description: true", "    description: false")
+      .replace("    tags: true", "    tags: false"),
+  );
+  run(["build"]);
+  assert.match(file("dist/blog/index.html"), /blog-list__item/);
+  assert.doesNotMatch(file("dist/blog/index.html"), /blog-list__(description|tags)/);
+});
+
+test("uses the same post item in the blog, tag, archive and categories lists", (t) => {
+  const { root, run, file } = site(t);
+  fs.symlinkSync(path.resolve("node_modules"), path.join(root, "node_modules"), "junction");
+  for (const name of ["archive", "categories"]) {
+    const page = path.join(root, `_pages/${name}.md`);
+    const source = fs.readFileSync(page, "utf8")
+      .replace(/^published:.*$/m, "published: true")
+      .replace(/^permalink:.*$/m, `permalink: /${name}/`);
+    fs.writeFileSync(page, source);
+  }
+  run(["build"]);
+  for (const name of ["blog", "blog/tags/chart", "archive", "categories"]) {
+    const html = file(`dist/${name}/index.html`);
+    // The title link is inside a block of its own, so its hover background covers only the text.
+    assert.match(html, /<div>\s*<a class="(blog-list__link|posts_by_tag__list__link)"/, name);
+    assert.match(html, /class="blog-list__description"/, name);
+    assert.match(html, /class="blog-list__tags"/, name);
+  }
+});

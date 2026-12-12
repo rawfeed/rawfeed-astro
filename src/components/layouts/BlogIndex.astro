@@ -1,8 +1,8 @@
 ---
 import Paginator from '../Paginator.astro';
-import { localizedDate, site } from '../../site.mjs';
-import { relative } from '../../site.mjs';
-import { boxClasses, isoDate, or, view } from '../../view.mjs';
+import PostItem from '../PostItem.astro';
+import { site } from '../../site.mjs';
+import { boxClasses, or, view } from '../../view.mjs';
 
 const { page } = Astro.props;
 const v = view(page);
@@ -19,13 +19,7 @@ const posts = paginated ? page.paginator.posts : langPosts;
     {langPosts.length > 0 && (
       <ul class="blog-list">
         {posts.map(post => (
-          <li class="blog-list__item">
-            <time class="blog-list__meta" datetime={isoDate(post.date)}>{localizedDate(post.date, page.lang_code)}</time>
-            <div>
-              <a class="blog-list__link" href={relative(post.url)}>{post.title}</a>
-              {post.draft && <>{' '}<span class="draft-badge">[&nbsp;<Fragment set:html={or(blog.draft_badge, 'this is a draft')} />&nbsp;]</span></>}
-            </div>
-          </li>
+          <PostItem page={page} post={post} />
         ))}
       </ul>
     )}

@@ -1,7 +1,8 @@
 ---
 // `archive_by: year` groups the posts by year; `archive_by: category` by category.
-import { localizedDate, relative, site, slug } from '../../site.mjs';
-import { boxClasses, compare, isoDate, or, view } from '../../view.mjs';
+import PostItem from '../PostItem.astro';
+import { site, slug } from '../../site.mjs';
+import { boxClasses, compare, or, view } from '../../view.mjs';
 
 const { page } = Astro.props;
 const v = view(page);
@@ -41,10 +42,7 @@ if (byCategory) {
       <h2 class="archive__group" id={group.id}>{group.name} <small>({group.posts.length})</small></h2>
       <ul class="blog-list archive__list">
         {group.posts.map(post => (
-          <li class="blog-list__item">
-            <time class="blog-list__meta" datetime={isoDate(post.date)}>{localizedDate(post.date, page.lang_code)}</time>
-            <a class="blog-list__link" href={relative(post.url)}>{post.title}</a>
-          </li>
+          <PostItem page={page} post={post} />
         ))}
       </ul>
     </>)}

@@ -1,0 +1,30 @@
+---
+// One post of a list: the blog, a tag page, the archive and the categories.
+// _data/screen/blog.yml -> blog.list sets what is shown below the title.
+import { localizedDate, relative, slug, tagUrl } from '../site.mjs';
+import { compare, isoDate, or, view } from '../view.mjs';
+
+const { page, post, itemClass, linkClass = 'blog-list__link' } = Astro.props;
+const v = view(page);
+const { blog } = v;
+const showDescription = blog.list?.description === true;
+const showTags = blog.list?.tags === true;
+---
+<li class:list={['blog-list__item', itemClass]}>
+  <time class="blog-list__meta" datetime={isoDate(post.date)}>{localizedDate(post.date, page.lang_code)}</time>
+  <div>
+    <a class={linkClass} href={relative(post.url)}>{post.title}</a>
+    {post.draft && <>{' '}<span class="draft-badge">[&nbsp;<Fragment set:html={or(blog.draft_badge, 'this is a draft')} />&nbsp;]</span></>}
+    {showDescription && post.description && <p class="blog-list__description">{post.description}</p>}
+    {showTags && post.tags?.length > 0 && (
+      <ul class="blog-list__tags" aria-label={or(blog.post.tags_label, 'tags')}>
+        {[...post.tags].sort(compare).map((tag, index, tags) => (
+          <li>
+            <a href={tagUrl(slug(tag), v.lang)}>{tag}</a>
+            {index < tags.length - 1 && <strong class="separator" aria-hidden="true" set:html={v.settings.separator} />}
+          </li>
+        ))}
+      </ul>
+    )}
+  </div>
+</li>
