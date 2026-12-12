@@ -35,13 +35,13 @@ tags: [example]
 
 rawfeed-astro highlights code snippets. You can write code blocks directly in Markdown using backticks:
 
-```ruby
-def print_hi(name)
-  puts "Hi, #{name}"
-end
+```javascript
+function printHi(name) {
+  console.log(`Hi, ${name}`);
+}
 
-print_hi('Tom')
-#=> prints 'Hi, Tom' to STDOUT.
+printHi("Tom");
+// prints 'Hi, Tom' to the console.
 ```
 
 rawfeed-astro is built with Astro, which generates a static site: fast and flexible websites with no server to maintain.

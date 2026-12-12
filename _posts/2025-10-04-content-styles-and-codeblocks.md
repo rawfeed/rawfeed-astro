@@ -219,35 +219,36 @@ An article with various blocks of highlighted code snippets.
 </html>
 ```
 
-## Ruby code using crase ` ` `
+## JavaScript code using crase ` ` `
 
-```ruby
-include Enumerable
+```javascript
+import { Layout } from "./layout.js";
 
-module Foo
-  class Bar
-    LIPSUM = "lorem ipsum dolor sit"
+class Bar {
+  static LIPSUM = "lorem ipsum dolor sit";
 
-    attr_reader :layout
+  #layout;
 
-    def initialize
-      @layout = Layout.new
-    end
+  constructor() {
+    this.#layout = new Layout();
+  }
 
-    # instance method
-    def profile
-      measure_time do
-        compile layout
-        layout.render_with Bar::LIPSUM
-      end
-    rescue ArgumentError
-      false
-    end
-  end
-end
+  // instance method
+  profile() {
+    try {
+      measureTime(() => {
+        compile(this.#layout);
+        this.#layout.renderWith(Bar.LIPSUM);
+      });
+    } catch (error) {
+      if (error instanceof RangeError) return false;
+      throw error;
+    }
+  }
+}
 
-# Execute code
-Foo::Bar.new.profile
+// Execute code
+new Bar().profile();
 ```
 
 ## Sass code using crase ` ` `
