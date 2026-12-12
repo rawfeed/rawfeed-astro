@@ -64,12 +64,13 @@
   font-size: 14px;
 }
 
+// Same look as the headings of the tags, archive and tag pages.
 .blog-subtitle {
   color: var(--text-color);
-  margin: 0 0 10px;
-  font-size: 13px;
-  font-weight: normal;
-  line-height: inherit;
+  margin: 0 0 14px;
+  padding-left: 0.75rem;
+  font-size: 1.05rem;
+  font-weight: bold;
 }
 
 .blog-list {

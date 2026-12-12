@@ -9,8 +9,6 @@ blog:
   archive: # the archive and categories pages (see _pages/archive.md, _pages/categories.md)
     title: "archive"
     categories_title: "categories"
-    back_tags: "all tags" # link back to the tags page, on the page of a tag
-    back_categories: "all categories" # link back to the categories page, on the page of a category
     empty: "No posts yet."
   copy_code: "Copy code" # accessible name of the copy button of code blocks
   anchor_label: "Link to this section" # accessible name of a heading anchor
@@ -75,7 +73,3 @@ blog:
         lang: "en" # en,pt,..
       disqus:
         shortname: "" # your shortname disqus
-    posts_by_tags:
-      title: "posts by tag"
-    posts_by_categories:
-      title: "posts by category"

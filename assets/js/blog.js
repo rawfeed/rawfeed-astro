@@ -209,7 +209,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!link || event.defaultPrevented || event.button !== 0 || event.metaKey ||
         event.ctrlKey || event.shiftKey || event.altKey || link.target || link.hasAttribute("download")) return;
     const eligible = submenu.contains(link) || panel.contains(link) &&
-      link.matches(".term-index__link:not([href^='#']), .term-back__link, .blog-pagination a[href]:not([href^='#'])");
+      link.matches(".term-index__link:not([href^='#']), .blog-pagination a[href]:not([href^='#'])");
     if (!eligible || link.origin !== location.origin) return;
     event.preventDefault();
     navigate(new URL(link.href), true);
