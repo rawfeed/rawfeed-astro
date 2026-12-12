@@ -22,6 +22,12 @@ feeds:
 seo:
   image: ""
 
+# Theme of a visitor who has not chosen one with the theme button. "auto": the visitor's system
+# preference (light when it has none). "light" or "dark": that theme for everyone. A choice made
+# with the button is kept in the visitor's browser and wins over this setting.
+theme:
+  default: "auto"
+
 # Languages. `default` is the language of the files at the root (_posts, _pages, _data/screen...),
 # served without a prefix. Other languages are optional: they get their own folders and addresses
 # (/pt-br/...) and the header shows a language selector. Add one with: npm run rawfeed -- lang:add pt-br

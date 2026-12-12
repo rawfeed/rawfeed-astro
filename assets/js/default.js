@@ -164,8 +164,8 @@ document.addEventListener("DOMContentLoaded", () => {
       toggleButton.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
     }
 
-    // Saved choice, else the system preference (the same rule as theme_load.js). The system
-    // preference is not saved: only a click on the button stores a choice.
+    // Saved choice, else theme.default from the page ("light" or "dark"), else the system
+    // preference (the same rule as theme_load.js). Only a click on the button stores a choice.
     const darkQuery = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
     const savedTheme = () => {
       try {
@@ -175,7 +175,11 @@ document.addEventListener("DOMContentLoaded", () => {
         return null;
       }
     };
-    const systemTheme = () => (darkQuery && darkQuery.matches ? 'dark' : 'light');
+    const fixedDefault = root.getAttribute('data-theme-default');
+    const systemTheme = () =>
+      fixedDefault === 'light' || fixedDefault === 'dark'
+        ? fixedDefault
+        : darkQuery && darkQuery.matches ? 'dark' : 'light';
 
     let preference = savedTheme();
     setTheme(preference || systemTheme());

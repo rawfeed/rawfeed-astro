@@ -29,6 +29,8 @@ const [head, nav, search, panel] = await Promise.all([
   page.layout === 'blog/index' && include('blog_search', 'panel=true'),
 ]);
 const font = generic.default.font || {};
+// theme.default: "auto" (system preference), "light" or "dark". Anything else counts as "auto".
+const themeDefault = ['light', 'dark'].includes(generic.theme?.default) ? generic.theme.default : 'auto';
 const bodyStyle = {
   '--site-font': font.style,
   '--site-font-size': font.size,
@@ -37,7 +39,7 @@ const bodyStyle = {
 };
 ---
 <!doctype html>
-<html id="top" lang={i18n.langs.find(item => item.code === code)?.bcp47 || site.rawfeed_lang.bcp47} data-theme="light">
+<html id="top" lang={i18n.langs.find(item => item.code === code)?.bcp47 || site.rawfeed_lang.bcp47} data-theme={themeDefault === 'dark' ? 'dark' : 'light'} data-theme-default={themeDefault}>
   <Fragment set:html={head} />
   <body
     data-layout={page.layout || ''}

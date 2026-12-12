@@ -8,6 +8,8 @@ In `_data/generic.yml`, `layout.language.default` sets the language used by file
 
 ## Appearance and integrations
 
+`theme.default` in `_data/generic.yml` sets the theme for visitors who have not chosen one with the theme button: `auto` (the default) follows the visitor's system preference, `light` or `dark` always starts with that theme. A visitor's choice is kept in their browser and wins over this setting.
+
 Tune fonts, width, rounding, colors, and navigation in `_data/`. Sass is in `_sass/`, and browser behavior is in `assets/js/`.
 
 Configure search and comments in `_data/screen/blog.yml`, contact forms, CAPTCHA, analytics, and CSP in `_data/screen/head.yml`, and cookie consent in `_data/screen/footer.yml`. Fill in the credentials for any integration before publishing. `npm run rawfeed -- doctor` reports incomplete settings.

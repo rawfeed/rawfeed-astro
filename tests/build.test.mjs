@@ -45,3 +45,7 @@ test('opens kramdown {:target="_blank"} links in a new tab, in paragraphs and li
     assert.doesNotMatch(read(file), /\{:target/, file);
   }
 });
+
+test('sets the first theme from theme.default', () => {
+  assert.match(read('index.html'), /data-theme-default="auto"/);
+});
