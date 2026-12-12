@@ -87,3 +87,12 @@ test('the clear control of the search is a link to the search field', () => {
   assert.match(blog, /<a id="blog-search__btn-clean" class="blog-search__btn-clean text-link" href="#blog-search__input">/);
   assert.doesNotMatch(blog, /<button id="blog-search__btn-clean"/);
 });
+
+test('keeps a highlighted block with blank lines in one piece, one number per line', () => {
+  const post = read('blog/content-styles-and-codeblocks/index.html');
+  const blocks = [...post.matchAll(/<figure class="highlight language-rust">([\s\S]*?)<\/figure>/g)];
+  assert.equal(blocks.length, 1);
+  const [gutter, code] = [...blocks[0][1].matchAll(/<pre[^>]*>([\s\S]*?)<\/pre>/g)].map(([, text]) => text.split(/&#10;|\n/));
+  assert.equal(gutter.length, code.length);
+  assert.doesNotMatch(blocks[0][1], /<p>/);
+});

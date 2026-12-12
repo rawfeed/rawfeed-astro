@@ -292,7 +292,8 @@ engine.registerTag("highlight", {
 });
 
 export function highlightBlock(code, language, lineNumbers, marked = []) {
-  const lines = code.replace(/^\n|\n$/g, "").split("\n");
+  // Blank lines around the block are not code and get no number.
+  const lines = code.replace(/^(\s*\n)+|\s+$/g, "").split("\n");
   const body_ = lines
     .map((line, index) =>
       marked.includes(index + 1)
@@ -308,13 +309,15 @@ export function highlightBlock(code, language, lineNumbers, marked = []) {
       body_ +
       "</pre></td></tr></tbody></table>"
     : "<pre><code>" + body_ + "</code></pre>";
+  // The block goes through Markdown, where a blank line would end the HTML and turn the rest
+  // of the code into text. Written as entities, the line breaks stay inside the block.
   return (
     '<figure class="highlight language-' +
     escape(language) +
     '">' +
     body +
     "</figure>"
-  );
+  ).replaceAll("\n", "&#10;");
 }
 
 const language = data.generic.layout?.language || {};
