@@ -1,0 +1,20 @@
+---
+import { localizedDate, site } from '../site.mjs';
+
+const { page } = Astro.props;
+const screen = site.rawfeed_i18n.screen[page.lang_code] || site.data.screen;
+const generic = site.rawfeed_i18n.generic[page.lang_code] || site.data.generic;
+const settings = generic.default;
+const published = page.date && new Date(page.date).toISOString();
+---
+<div id="page" class:list={['page', { background_focus: settings.background_focus, rounding: settings.rounding }]}>
+  {(page.date || page.reading_time) && <div class="row">
+    {page.date && <time class="dt-published" datetime={published} itemprop="datePublished">{localizedDate(page.date, page.lang_code)}</time>}
+  </div>}
+  <div class="row"><div class="page-content"><slot /></div></div>
+  {page.update_date && <div class="row page-modified">
+    <time class="dt-modified" datetime={published || new Date(page.update_date).toISOString()} itemprop="dateModified">
+      <strong>{screen.page.page.updated_on || 'Page updated on'}:</strong>&nbsp;{localizedDate(page.update_date, page.lang_code)}
+    </time>
+  </div>}
+</div>

@@ -1,0 +1,15 @@
+---
+import { markdown, site } from '../site.mjs';
+const { page } = Astro.props;
+const screen = site.rawfeed_i18n.screen[page.lang_code] || site.data.screen;
+const { image, title, message } = screen.page.page.error;
+---
+<div class="container error">
+  <div class="row">
+    <div class="col-sm text-center">
+      {image && <img class="error-image" src={image} decoding="async" alt="error 404" />}
+      <h1 class="error-title">{title}</h1>
+      <h2 class="error-description" set:html={markdown(message)} />
+    </div>
+  </div>
+</div>

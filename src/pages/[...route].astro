@@ -1,5 +1,6 @@
 ---
-import { routes, render } from '../site.mjs';
+import SitePage from "../components/SitePage.astro";
+import { routes } from '../site.mjs';
 
 export function getStaticPaths() {
   return routes.map(page => ({
@@ -7,7 +8,5 @@ export function getStaticPaths() {
     props: { page },
   }));
 }
-
-const html = await render(Astro.props.page);
 ---
-<Fragment set:html={html} />
+<SitePage page={Astro.props.page} />

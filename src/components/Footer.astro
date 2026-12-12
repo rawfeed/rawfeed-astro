@@ -1,0 +1,29 @@
+---
+import { markdown, relative, site } from '../site.mjs';
+
+const { screen } = Astro.props;
+const { footer } = screen.footer;
+const { copyright, licenses, top_button: topButton } = footer;
+---
+<!-- Rawfeed attribution · CC BY 4.0 -->
+{topButton?.enable && (
+  <a id="top-link" href="#top" class="top-link" aria-label="back to top" set:html={topButton.icon} />
+)}
+<footer class="footer">
+  <div class="wrap">
+    <div class="footer-wrapper">
+      {copyright && (
+        <div class="footer-copyright">
+          © {copyright.title || 'rawfeed'} {copyright.since && `${copyright.since}–`}{site.time.getFullYear()}
+          {copyright.message && <Fragment set:html={` · ${copyright.message}`} />}
+          {licenses?.page_url && <> · <a href={relative(licenses.page_url)}>{licenses.title}</a></>}
+        </div>
+      )}
+      <div class="footer-made-by">
+        Using the <a href="https://rawfeed.github.io/rawfeed-jekyll" target="_blank" rel="noopener noreferrer">rawfeed</a>
+        theme for <a href="https://astro.build" target="_blank" rel="noopener noreferrer">Astro</a>.
+      </div>
+    </div>
+    {footer.message && <div class="footer-message" set:html={markdown(footer.message)} />}
+  </div>
+</footer>

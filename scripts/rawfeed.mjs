@@ -345,7 +345,7 @@ async function main() {
       .readdirSync(".")
       .filter(
         (f) =>
-          !["node_modules", "dist", ".git", ".astro", "tmp"].includes(f) &&
+          !["node_modules", "dist", ".git", ".astro", "tmp", "headers"].includes(f) &&
           !target.startsWith(path.resolve(f) + path.sep) &&
           target !== path.resolve(f),
       );

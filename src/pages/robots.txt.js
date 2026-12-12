@@ -1,8 +1,8 @@
 import fs from 'node:fs';
-import matter from 'gray-matter';
-import { liquid } from '../site.mjs';
+import { absolute, site } from '../site.mjs';
 
-export async function GET() {
-  const source = matter(fs.readFileSync('robots.txt', 'utf8')).content;
-  return new Response(await liquid(source, {}), { headers: { 'Content-Type': 'text/plain' } });
+export function GET() {
+  const source = fs.readFileSync('robots.txt', 'utf8');
+  const sitemap = site.url ? `\nSitemap: ${absolute('/sitemap.xml')}\n` : '';
+  return new Response(source + sitemap, { headers: { 'Content-Type': 'text/plain' } });
 }

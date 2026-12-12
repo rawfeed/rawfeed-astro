@@ -231,6 +231,31 @@ for (const [name, filter] of Object.entries({
 }))
   engine.registerFilter(name, filter);
 const dateLocales = JSON.parse(read("assets/json/datelang.json"));
+export function localizedDate(value, locale = defaultLang, format) {
+  if (!value) return "[datelang: no date]";
+  const date = new Date(value);
+  if (isNaN(date)) return "[datelang: invalid date]";
+  const key =
+    Object.keys(dateLocales).find(
+      (key) => key.replace("_", "-").toLowerCase() === locale,
+    ) ||
+    Object.keys(dateLocales).find(
+      (key) => key.split("_")[0] === locale.split("-")[0],
+    );
+  const settings = dateLocales[key] || dateLocales.en_US;
+  const month = date.getUTCMonth() + 1;
+  const values = {
+    Y: date.getUTCFullYear(),
+    m: String(month).padStart(2, "0"),
+    d: String(date.getUTCDate()).padStart(2, "0"),
+    b: settings.months_short[month],
+    B: settings.months_full[month],
+  };
+  return (format || settings.format).replace(
+    /%([YmdbB])/g,
+    (_, token) => values[token],
+  );
+}
 engine.registerTag("datelang", {
   parse(token) {
     const named = token.args.match(/format:(?:"([^"]+)"|'([^']+)'|(\S+))/);
@@ -243,30 +268,7 @@ engine.registerTag("datelang", {
   },
   *render(context) {
     const value = yield this.liquid.evalValue(this.expression, context);
-    if (!value) return "[datelang: no date]";
-    const date = new Date(value);
-    if (isNaN(date)) return "[datelang: invalid date]";
-    const locale = context.getSync(["page", "lang_code"]) || defaultLang;
-    const key =
-      Object.keys(dateLocales).find(
-        (key) => key.replace("_", "-").toLowerCase() === locale,
-      ) ||
-      Object.keys(dateLocales).find(
-        (key) => key.split("_")[0] === locale.split("-")[0],
-      );
-    const settings = dateLocales[key] || dateLocales.en_US;
-    const month = date.getUTCMonth() + 1;
-    const values = {
-      Y: date.getUTCFullYear(),
-      m: String(month).padStart(2, "0"),
-      d: String(date.getUTCDate()).padStart(2, "0"),
-      b: settings.months_short[month],
-      B: settings.months_full[month],
-    };
-    return (this.format || settings.format).replace(
-      /%([YmdbB])/g,
-      (_, token) => values[token],
-    );
+    return localizedDate(value, context.getSync(["page", "lang_code"]), this.format);
   },
 });
 engine.registerTag("highlight", {
@@ -666,11 +668,12 @@ if (fs.existsSync("pub")) {
     });
   }
 }
-export { routes, relative, absolute, escape, load, slug };
-export async function liquid(source, page, content = "") {
+export { routes, relative, absolute, escape, load, slug, markdown };
+export async function liquid(source, page, content = "", locals = {}) {
   const contextSite =
     codes.length > 1 ? site : { ...site, rawfeed_i18n: undefined };
   return engine.parseAndRender(source, {
+    ...locals,
     site: contextSite,
     page,
     content,
@@ -696,14 +699,21 @@ export function preparePosts() {
   return renderedPosts;
 }
 
-export async function render(page) {
+export async function renderPage(page) {
   await preparePosts();
   let content = page.content ?? (await renderContent(page));
   let layout = page.layout;
   while (layout && layout !== "none") {
+    const screen = site.rawfeed_i18n.screen[page.lang_code] || site.data.screen;
+    if (["default", "error", "page"].includes(layout)) {
+      if (screen.maintenance.maintenance.enable === true) {
+        return { html: await liquid("{% include layout/maintenance.html %}", page), nativeLayout: null };
+      }
+      return { html: content, nativeLayout: layout };
+    }
     const template = matter(read("_layouts/" + layout + ".html"));
     content = await liquid(template.content, page, content);
     layout = template.data.layout;
   }
-  return content;
+  return { html: content, nativeLayout: null };
 }

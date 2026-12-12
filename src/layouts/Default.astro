@@ -1,0 +1,80 @@
+---
+import Footer from '../components/Footer.astro';
+import { liquid, markdown, relative, site } from '../site.mjs';
+
+const { page } = Astro.props;
+const i18n = site.rawfeed_i18n;
+const code = page.lang_code || i18n.default;
+const screen = i18n.screen[code] || site.data.screen;
+const generic = i18n.generic[code] || site.data.generic;
+const { navbar } = screen.navbar;
+const { blog } = screen.blog;
+const blogPath = i18n.paths[code]?.blog || '/blog/';
+const isWeblog = page.layout?.includes('blog/') || page.url?.includes(blogPath);
+const index = site.pages.find(item => item.path === 'index.md');
+const weblog = site.pages.find(item => item.url === blogPath);
+const width = page.layout === 'pixels/index' ? navbar.width : generic.default.width;
+const title = (navbar.menu.blog.title || 'weblog').replace('/', '').replace('ls ', '');
+const jsPath = code !== i18n.default ? `/assets/js/${code}/` : '/assets/js/';
+const include = (name, args = '') => liquid(
+  `{% include assigned %}{% include layout/${name}.html ${args} %}`,
+  page,
+  '',
+  { index }
+);
+const [head, nav, search, panel] = await Promise.all([
+  include('head'),
+  include('navbar'),
+  isWeblog && include('blog_search'),
+  page.layout === 'blog/index' && include('blog_search', 'panel=true'),
+]);
+const font = generic.default.font || {};
+const bodyStyle = {
+  '--site-font': font.style,
+  '--site-font-size': font.size,
+  'letter-spacing': font.spacing,
+  'user-select': generic.default.user_select,
+};
+---
+<!doctype html>
+<html id="top" lang={i18n.langs.find(item => item.code === code)?.bcp47 || site.rawfeed_lang.bcp47} data-theme="light">
+  <Fragment set:html={head} />
+  <body
+    data-layout={page.layout || ''}
+    data-terminal-enabled={String(site.data.screen.home.home.terminal.enable || false)}
+    data-copy-label={blog.copy_code || 'Copy code'}
+    data-heading-anchors={generic.content?.heading_anchors === true ? blog.anchor_label || 'Link to this section' : undefined}
+    style={bodyStyle}
+  >
+    <a class="skip-link" href="#main-content">{navbar.skip_link || 'Skip to content'}</a>
+    <Fragment set:html={nav} />
+    <div class="default wrap" style={width ? { '--wrap-width': `${width}px` } : undefined}>
+      <main class="content" id="main-content" tabindex="-1">
+        {isWeblog ? <>
+          <div class="weblog-navigation">
+            <div class="list-header">
+              <h2>/{title}</h2>
+              {weblog?.description && <Fragment set:html={markdown(weblog.description)} />}
+            </div>
+            <Fragment set:html={search} />
+          </div>
+          <div id="weblog-content" data-view={page.layout} tabindex="-1">
+            {panel && <Fragment set:html={panel} />}
+            <slot />
+          </div>
+        </> : <slot />}
+      </main>
+    </div>
+    <Footer screen={screen} />
+    <script is:inline src={relative('/assets/vendors/bootstrap-5.2.3/js/bootstrap.bundle.min.js')}></script>
+    <script is:inline src={relative('/assets/js/default.js')}></script>
+    {isWeblog && blog.search?.enable && <script is:inline src={relative('/assets/vendors/fuse.min.js')} defer></script>}
+    <script is:inline src={relative(jsPath + 'blog.js')}></script>
+    <script is:inline src={relative(jsPath + 'home.js')}></script>
+    <script is:inline src={relative('/assets/js/page.js')}></script>
+    <script is:inline src={relative(jsPath + 'contact.js')}></script>
+    <script is:inline src={relative(jsPath + 'donate.js')}></script>
+    {isWeblog && blog.tags?.per_page > 0 && <script is:inline src={relative('/assets/js/tag_pages.js')}></script>}
+    {page.toc?.enable && <script is:inline src={relative(jsPath + 'toc.js')}></script>}
+  </body>
+</html>

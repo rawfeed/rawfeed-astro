@@ -3,13 +3,15 @@ layout: default
 ---
 {%- include assigned -%}
 
+{%- assign terminal_mode = false -%}
 {%- if site.data.screen.home.home.terminal.enable and page.url == home_path -%}
+  {%- assign terminal_mode = true -%}
   {%- capture terminal_host -%}{{ home.terminal.user }}@{{ home.terminal.hostname }}{%- endcapture -%}
   {%- capture terminal_about -%}
     {{ content }}
     {{ socials.description.terminal.about.description | markdownify }}
   {%- endcapture -%}
-  <section class="home home-terminal" hidden>
+  <section class="home home-terminal">
     <div class="section-label">
       <strong id="terminal-label">{{ home.terminal.label | default: '/dev/tty — terminal' | escape }}</strong>
       <span>{{ terminal_host | escape }}</span>
@@ -27,9 +29,11 @@ layout: default
         <div class="terminal-history" role="log"></div>
         <form class="inputline">
           <label class="prompt" for="terminal-command">[{{ terminal_host | escape }} ~]{{ home.terminal.signal | escape }}</label>
-          <input id="terminal-command" class="input" type="text" autocomplete="off" autocorrect="off"
+          <span class="terminal-input-wrap">
+            <input id="terminal-command" class="input" type="text" autocomplete="off" autocorrect="off"
             autocapitalize="off" spellcheck="false" placeholder="{{ home.terminal.welcome | escape }}"
             aria-label="{{ home.terminal.input_label | default: 'Terminal command' | escape }}">
+          </span>
         </form>
       </div>
       <div class="terminal-foot">
@@ -59,6 +63,7 @@ layout: default
   </section>
 {%- endif -%}
 
+{% if terminal_mode %}<noscript>{% endif %}
 <div class="home home-text">
   <div{% if page.text_center %} class="text-center"{% endif %}>
     {{ content }}
@@ -72,3 +77,4 @@ layout: default
     {%- endif -%}
   {%- endif -%}
 </div>
+{% if terminal_mode %}</noscript>{% endif %}

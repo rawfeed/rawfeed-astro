@@ -1,5 +1,6 @@
 ---
-import { load, render } from '../site.mjs';
-const html = await render(load('404.html'));
+import SitePage from "../components/SitePage.astro";
+import { load } from '../site.mjs';
+
 ---
-<Fragment set:html={html} />
+<SitePage page={load('404.html')} />

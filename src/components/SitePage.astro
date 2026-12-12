@@ -1,0 +1,16 @@
+---
+import DefaultLayout from '../layouts/Default.astro';
+import ErrorLayout from '../layouts/Error.astro';
+import PageLayout from '../layouts/Page.astro';
+import { renderPage } from '../site.mjs';
+
+const { page } = Astro.props;
+const { html, nativeLayout } = await renderPage(page);
+---
+{nativeLayout ? (
+  <DefaultLayout page={page}>
+    {nativeLayout === 'error' ? <ErrorLayout page={page} /> :
+      nativeLayout === 'page' ? <PageLayout page={page}><Fragment set:html={html} /></PageLayout> :
+      <Fragment set:html={html} />}
+  </DefaultLayout>
+) : <Fragment set:html={html} />}
