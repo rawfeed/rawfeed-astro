@@ -1,9 +1,9 @@
 // headers, doctor and minify.
 import fs from "node:fs";
 import path from "node:path";
-import YAML from "yaml";
 import { CLI, Fail, fail, info, ok, paint, warn } from "./lib/ui.mjs";
-import { CONFIG, loadConfig } from "./lib/project.mjs";
+import { CONFIG, SCREEN, loadConfig } from "./lib/project.mjs";
+import { parseModule } from "./lib/literal.mjs";
 
 function files(dir) {
   return fs.existsSync(dir)
@@ -89,11 +89,6 @@ export function headers(options) {
   warn("[!] Check the headers with: curl -I https://your-site/");
 }
 
-function loadYaml(file) {
-  if (!fs.existsSync(file)) return {};
-  const data = YAML.parse(fs.readFileSync(file, "utf8"));
-  return data && typeof data === "object" ? data : {};
-}
 const text = (value) => String(value ?? "").trim();
 
 function checkUrls({ siteConfig }, add) {
@@ -189,8 +184,9 @@ function checkHead({ services: head }, add) {
 }
 
 function checkComments(root, add) {
-  const comments =
-    loadYaml(path.join(root, "_data/screen/blog.yml")).blog?.post?.comments || {};
+  const file = path.join(root, SCREEN, "blog.ts");
+  const blog = fs.existsSync(file) ? parseModule(fs.readFileSync(file, "utf8")) : {};
+  const comments = blog?.blog?.post?.comments || {};
   const provider = text(comments.provider).toLowerCase();
   if (!provider) add("ok", "comments", "comments are off");
   else if (provider === "giscus") {
@@ -225,8 +221,8 @@ export async function doctor(root = ".") {
       try {
         checkComments(root, add);
       } catch (e) {
-        if (e.name !== "YAMLParseError") throw e;
-        add("error", "comments", "invalid YAML: " + e.message.split("\n")[0]);
+        if (e.name !== "LiteralError") throw e;
+        add("error", "comments", `${SCREEN}/blog.ts: ${e.message}`);
       }
     }
   }

@@ -3,6 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { CLI, confirm, fail, ok, paint, warn } from "./ui.mjs";
 import {
+  SCREEN,
   SECTION_PAGES,
   STATE,
   editState,
@@ -52,11 +53,8 @@ export function addLanguage(value) {
       ok(`:: Folder '${folder}', created!`);
     }
   }
-  for (const name of filesIn("_data/screen", /\.yml$/))
-    copy(
-      path.join("_data/screen", name),
-      path.join("_data/screen", code, name),
-    );
+  for (const name of filesIn(SCREEN, /\.ts$/))
+    copy(path.join(SCREEN, name), path.join(SCREEN, code, name));
   for (const name of filesIn("_pages", /\.(md|markdown|html)$/))
     copy(path.join("_pages", name), path.join("_pages", code, name));
   // The home, blog, tags and pixels pages, so they can be translated.
@@ -71,7 +69,7 @@ export function addLanguage(value) {
     ok(`[*] ${code} added to the languages of ${STATE}`);
   }
   warn(
-    `[!] Translate the copied files in _pages/${code}/ and _data/screen/${code}/.`,
+    `[!] Translate the copied files in _pages/${code}/ and ${SCREEN}/${code}/.`,
   );
 }
 
@@ -82,7 +80,7 @@ export async function removeLanguage(value, { yes }) {
     " is the default language (language.default in config/generic/i18n.ts): its files are at the root and are not removed.",
   );
   const { others, available } = languages();
-  const folders = [...FOLDERS, "_data/screen"]
+  const folders = [...FOLDERS, SCREEN]
     .map((dir) => path.join(dir, code))
     .filter((dir) => fs.existsSync(dir));
   const listed = others.includes(code);

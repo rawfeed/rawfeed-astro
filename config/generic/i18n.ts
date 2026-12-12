@@ -1,4 +1,4 @@
-// Languages. `default` is the language of the files at the root (_posts, _pages, _data/screen...),
+// Languages. `default` is the language of the files at the root (_posts, _pages, config/screen...),
 // served without a prefix. Other languages are optional: they get their own folders and addresses
 // (/pt-br/...) and the header shows a language selector. The list is in config/state.json: add one
 // with `npm run rawfeed -- lang:add pt-br`.

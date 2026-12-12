@@ -17,20 +17,19 @@ import {
   warn,
   write,
 } from "./lib/ui.mjs";
-import { SECTION_PAGES, languages, normalizeCode } from "./lib/project.mjs";
+import { SCREEN, SECTION_PAGES, languages, normalizeCode } from "./lib/project.mjs";
+import { parseModule } from "./lib/literal.mjs";
 
 const SKILL = new URL("templates/SKILL.md", import.meta.url);
 const KINDS = ["posts", "pages", "pixels", "data"];
 const FRONT_MATTER = /^---[ \t]*\r?\n([\s\S]*?)\r?\n---[ \t]*(?:\r?\n|$)([\s\S]*)$/;
 const DATED = /^(\d{4}-\d{2}-\d{2})-(.+)$/;
 const STAMP_KEY = "rawfeed_source";
-const STAMP_LINE = /^# rawfeed_source: \S+\r?\n/;
+const STAMP_LINE = /^\/\/ rawfeed_source: \S+\r?\n/;
 const OPEN_MARK = "<<<RAWFEED_TRANSLATION";
 const CLOSE_MARK = "RAWFEED_TRANSLATION>>>";
 // Pages whose address is part of the theme and is never translated.
 const FIXED_PERMALINKS = ["/", "/blog/", "/blog/tags/", "/pixels/"];
-// Data files that only configure the site: nothing in them is read by a visitor.
-const CONFIG_FILES = ["head.yml"];
 const FIXED_KEYS = [
   "provider", "mapping", "type", "action", "theme", "theme_light", "theme_dark",
   "lang", "shortname", "repo", "repo_id", "repo_category", "category_id", "user",
@@ -168,10 +167,10 @@ function sources(kind) {
     return markdownIn("_" + kind).filter((f) => DATED.test(path.basename(f)));
   if (kind === "pages")
     return [...markdownIn("_pages"), ...SECTION_PAGES.filter((f) => fs.existsSync(f))];
-  return markdownIn("_data/screen", /\.yml$/).filter((file) => {
-    if (CONFIG_FILES.includes(path.basename(file))) return false;
+  // Files with code (not only data) are left out: their translation could not be checked.
+  return markdownIn(SCREEN, /\.ts$/).filter((file) => {
     try {
-      return proseIn(YAML.parse(read(file)));
+      return proseIn(parseModule(read(file)));
     } catch {
       return false;
     }
@@ -179,7 +178,7 @@ function sources(kind) {
 }
 
 const targetDir = (kind, code) =>
-  path.join(kind === "data" ? "_data/screen" : "_" + kind, code);
+  path.join(kind === "data" ? SCREEN : "_" + kind, code);
 
 function candidates(kind, code, cache) {
   const key = kind + "/" + code;
@@ -231,7 +230,7 @@ function statusOf(kind, source, target) {
   const dst = read(target);
   const stamp =
     kind === "data"
-      ? /^# rawfeed_source: (\S+)/.exec(dst)?.[1]
+      ? /^\/\/ rawfeed_source: (\S+)/.exec(dst)?.[1]
       : frontMatter(dst)[STAMP_KEY];
   if (stamp)
     return String(stamp) === sourceHash(kind, src) ? "current" : "outdated";
@@ -312,7 +311,7 @@ function request(task, sourceText, { label, primary, cache }) {
     posts: "blog post",
     pixels: "photo post (pixel)",
     pages: "page",
-    data: "YAML data file with interface texts",
+    data: "data file with interface texts (a TypeScript module: export default { ... })",
   }[task.kind];
   const lines = [
     `Translate this rawfeed-astro ${kind} from ${label(primary)} (${primary}) into ${label(task.code)} (${task.code}).`,
@@ -332,7 +331,7 @@ function request(task, sourceText, { label, primary, cache }) {
       lines.push(`Tags already used in ${task.code}: ${tags.join(", ")}`);
   }
   if (task.kind === "data") {
-    const fixed = fixedValues(YAML.parse(sourceText));
+    const fixed = fixedValues(parseModule(sourceText));
     if (fixed.length)
       lines.push("Keep these configuration values exactly as they are: " + fixed.join("; "));
   } else {
@@ -426,19 +425,19 @@ function writeDoc(task, sourceText, output) {
 
 function writeData(task, sourceText, output) {
   const text = output.replace(STAMP_LINE, "");
-  const src = YAML.parse(sourceText);
+  const src = parseModule(sourceText);
   let out;
   try {
-    out = YAML.parse(text);
+    out = parseModule(text);
   } catch (e) {
-    throw new Invalid(`the answer is not valid YAML (${e.message.split("\n")[0]})`);
+    throw new Invalid(`the answer is not a data module (${e.message})`);
   }
   if (!sameShape(src, out))
     throw new Invalid("the answer changed the keys of the file");
   const changed = fixedDifference(src, out);
   if (changed) throw new Invalid("the answer changed the fixed value " + changed);
   const file = path.join(targetDir("data", task.code), path.basename(task.source));
-  write(file, `# rawfeed_source: ${sourceHash("data", sourceText)}\n${text}`);
+  write(file, `// rawfeed_source: ${sourceHash("data", sourceText)}\n${text}`);
   return file;
 }
 

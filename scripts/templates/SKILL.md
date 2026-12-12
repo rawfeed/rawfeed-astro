@@ -1,6 +1,6 @@
 ---
 name: rawfeed-translate
-description: Translate rawfeed-astro posts, pages, pixels and _data/screen YAML files from the default language of the site into another language, keeping front matter, code, Liquid tags and links intact. Use when asked to translate rawfeed-astro content.
+description: Translate rawfeed-astro posts, pages, pixels and config/screen data files from the default language of the site into another language, keeping front matter, code, Liquid tags and links intact. Use when asked to translate rawfeed-astro content.
 ---
 
 # Translating rawfeed-astro content
@@ -19,7 +19,8 @@ formatting of the source.
 - `permalink` of a page: translate the words of the address into the target language
   (`/contact/` becomes `/contato/` in Portuguese). Use only lowercase ASCII letters, digits and hyphens: no
   accents, no spaces. Keep `/` as is.
-- In YAML data files: only the string values that a visitor reads (labels, titles, messages, descriptions).
+- In data files (`config/screen/*.ts`): only the string values that a visitor reads (labels, titles, messages,
+  descriptions), and the prose of comments.
 
 ## What to keep exactly as it is
 
@@ -32,8 +33,10 @@ formatting of the source.
   parameters, except quoted text that is shown to the visitor (for example `summary="Other forms of contact"`).
 - URLs, file paths, e-mail addresses, HTML tags and attributes, Markdown link targets and kramdown attributes
   such as `{:target="_blank"}`.
-- In YAML data files: every key, the order of the keys, list lengths, comments that configure something,
-  colors, icons, emojis, URLs, paths, booleans and numbers.
+- In data files: the `export default { ... };` form, every key, the order of the keys, list lengths,
+  colors, icons, emojis, URLs, paths, booleans, numbers and `null`. Write only literal values: quoted strings
+  (template literals for text with line breaks, without `${}`), numbers, booleans, `null`, objects and arrays.
+  No imports, variables, function calls or other code: the file is rejected.
 - The number of code blocks and Liquid tags must be the same as in the source.
 
 ## Output format (when called by `npm run rawfeed -- translate`)
@@ -56,9 +59,9 @@ The easiest way is to run `npm run rawfeed -- blog:translate -a <claude|codex|op
 once per file. The `index.md` at the root is never translated. If you are asked to translate files directly instead:
 
 - The default language is `language.default` in `config/generic/i18n.ts`. Its files are at the root:
-  `_posts/`, `_pages/`, `_pixels/`, `index.md`, `_data/screen/`. The other languages are listed in
+  `_posts/`, `_pages/`, `_pixels/`, `index.md`, `config/screen/`. The other languages are listed in
   `config/state.json` (`languages`); their files live in a folder named after the code, for example
-  `_posts/pt-br/`, `_pages/pt-br/`, `_pixels/pt-br/` and `_data/screen/pt-br/`.
+  `_posts/pt-br/`, `_pages/pt-br/`, `_pixels/pt-br/` and `config/screen/pt-br/`.
 - Posts and pixels: keep the date prefix of the file name and build the rest from the translated title,
   in lowercase ASCII with hyphens and no accents: `2025-09-20-welcome-to-jekyll.md` becomes
   `_posts/pt-br/2025-09-20-bem-vindo-ao-jekyll.md`.

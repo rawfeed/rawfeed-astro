@@ -1,4 +1,4 @@
-// Optional consent banner (footer.yml: consent.enable). Analytics scripts load only after "Accept".
+// Optional consent banner (config/screen/footer.ts: consent.enable). Analytics scripts load only after "Accept".
 // The choice is kept in localStorage ("rawfeed-consent": "granted" or "denied"). To change your mind,
 // clear the site data of the browser. Texts come from data-* attributes of this script tag.
 (function () {

@@ -8,6 +8,8 @@ import { CLI, fail, ok, read, warn, write } from "./ui.mjs";
 export const CONFIG = "config/index.ts";
 // The values the CLI changes. The rest of config/ is edited by hand.
 export const STATE = "config/state.json";
+// Interface texts: config/screen/<name>.ts, and config/screen/<code>/ for the other languages.
+export const SCREEN = "config/screen";
 // Pages of the theme sections. Each language has its own copy in _pages/<code>/.
 export const SECTION_PAGES = [
   "blog/index.md",
