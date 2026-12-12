@@ -1,0 +1,39 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import test from 'node:test';
+
+const read = file => fs.readFileSync('dist/' + file, 'utf8');
+
+test('publishes the Rawfeed layout and linked assets', () => {
+  const index = read('index.html');
+  assert.match(index, /id="main-content"/);
+  assert.match(index, /Welcome to rawfeed/);
+  assert.match(read('pt-br/index.html'), /lang="pt-BR"/i);
+  assert.ok(read('assets/css/style.css').length > 1000);
+  for (const file of fs.readdirSync('dist', { recursive: true }).filter(name => name.endsWith('.html'))) {
+    for (const [, url] of read(file).matchAll(/(?:href|src)="(\/(?!\/)[^"#?]*)/g)) {
+      assert.ok(fs.existsSync('dist' + url), file + ' references missing ' + url);
+    }
+  }
+});
+
+test('publishes blog content, search and discovery endpoints', () => {
+  const post = read('blog/content-styles-and-codeblocks/index.html');
+  assert.match(post, /id="theology-h1"/);
+  assert.match(post, /class="rouge-table"/);
+  assert.match(post, /youtube\.com\/embed/);
+  const index = JSON.parse(read('assets/json/blog_search.json'));
+  assert.ok(index.some(item => item.url === '/blog/content-styles-and-codeblocks/'));
+  assert.match(read('feed.xml'), /<entry>/);
+  assert.match(read('sitemap.xml'), /<loc>\/blog\/<\/loc>/);
+  assert.match(read('robots.txt'), /User-agent: \*/);
+});
+
+test('credits Astro on pages using the shared footer', () => {
+  for (const file of fs.readdirSync('dist', { recursive: true }).filter(f => f.endsWith('.html'))) {
+    const html = read(file);
+    if (!html.includes('footer-made-by')) continue;
+    assert.match(html, /href="https:\/\/astro\.build"[^>]*>Astro<\/a>/, file);
+    assert.doesNotMatch(html, /theme for\s*<a[^>]*>Jekyll<\/a>/, file);
+  }
+});

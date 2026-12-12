@@ -1,0 +1,27 @@
+# Requests a rawfeed.github.io rebuild when this repository's docs change.
+name: Docs
+
+on:
+  push:
+    branches: [main]
+    paths: ["docs/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  notify-site:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger website rebuild
+        env:
+          GH_TOKEN: ${{ secrets.SITE_DISPATCH_TOKEN }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::warning::SITE_DISPATCH_TOKEN is not set; the site will pick up the docs on its daily rebuild."
+            exit 0
+          fi
+          gh api repos/rawfeed/rawfeed.github.io/dispatches \
+            -f event_type=docs-updated \
+            -F "client_payload[sha]=${GITHUB_SHA}"

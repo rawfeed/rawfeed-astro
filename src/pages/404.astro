@@ -1,0 +1,5 @@
+---
+import { load, render } from '../site.mjs';
+const html = await render(load('404.html'));
+---
+<Fragment set:html={html} />

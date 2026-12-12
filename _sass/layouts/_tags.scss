@@ -1,0 +1,83 @@
+@use "../components/index";
+
+.tags {
+  // box-shadow: 0px 2px 4px rgba(0, 0, 0, 0.2);
+  // border: 1px solid #ddd;
+  // background-color: white;
+  // padding: 20px;
+  @extend %markdown;
+  margin-bottom: var(--margin-bottom);
+
+  &__title {
+    font-size: 1.05rem !important;
+    font-weight: bold;
+    margin: 0px 0px 30px 0px !important;
+  }
+
+  &__description {
+    margin-bottom: 40px;
+    display: flex;
+    align-items: center;
+
+    p {
+      margin: 0;
+    }
+  }
+
+  &__list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+
+    &__item {
+      margin-bottom: 8px;
+      @extend %tags-badge;
+    }
+  }
+}
+
+// Archive by year and by category (layout blog/archive)
+.archive {
+  @extend %markdown;
+  margin-bottom: var(--margin-bottom);
+
+  &__title {
+    font-size: 1.05rem !important;
+    font-weight: bold;
+    margin: 0px 0px 30px 0px !important;
+  }
+
+  &__description {
+    margin-bottom: 30px;
+  }
+
+  &__index {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+    padding-left: 0.75rem; // same inset as the .row columns of the lists below
+    margin-bottom: 24px;
+  }
+
+  // %markdown draws a disc on every li (`list-style: disc !important`); these lists have no bullets.
+  li,
+  &__index-item {
+    list-style: none !important;
+  }
+
+  &__list {
+    padding-left: 0;
+  }
+
+  &__group {
+    font-size: 1rem !important;
+    font-weight: bold;
+    margin: 24px 0 10px 0 !important;
+
+    small {
+      font-weight: normal;
+      color: var(--text-muted-color);
+    }
+  }
+}

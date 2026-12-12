@@ -1,0 +1,7 @@
+# Rawfeed - Pixels Page Content & Texts
+
+# section: [pixels]
+pixels:
+  title: "pixels"
+  layout:
+    width: # optional maximum width of the gallery in pixels

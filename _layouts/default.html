@@ -1,0 +1,88 @@
+<!-- Theme for Jekyll.rb by: © rawfeed <https://rawfeed.github.io> -->
+{%- include assigned -%}
+
+{%- if maintenance.enable != true -%}
+  {%- assign index = site.pages | where: 'path', 'index.md' | first -%}
+  {%- assign is_weblog = false -%}
+  {%- if page.layout contains 'blog/' or page.url contains blog_path -%}
+    {%- assign is_weblog = true -%}
+  {%- endif -%}
+
+  {%- assign content_width = default.width -%}
+  {%- if page.layout == 'pixels/index' -%}
+    {%- assign content_width = navbar.width -%}
+  {%- endif -%}
+
+  <!doctype html>
+  <html
+    id="top"
+    lang="{{ html_lang }}"
+    data-theme="light">
+    <!-- head -->
+    {%- include layout/head.html -%}
+    <!-- head -->
+
+    <!-- body -->
+    <body
+      data-layout="{{ page.layout | default: '' }}"
+      data-terminal-enabled="{{ site.data.screen.home.home.terminal.enable | default: false }}"
+      data-copy-label="{{ blog.copy_code | default: 'Copy code' | escape }}"
+      {%- if generic.content.heading_anchors == true %} data-heading-anchors="{{ blog.anchor_label | default: 'Link to this section' | escape }}"{% endif %}
+      style="
+        {%- if default.font.style %}--site-font: {{ default.font.style | escape }};{% endif %}
+        {%- if default.font.size %}--site-font-size: {{ default.font.size | escape }};{% endif %}
+        {%- if default.font.spacing %}letter-spacing: {{ default.font.spacing | escape }};{% endif %}
+        {%- if default.user_select %}user-select: {{ default.user_select | escape }};{% endif %}
+      ">
+      <a class="skip-link" href="#main-content">{{ navbar.skip_link | default: 'Skip to content' | escape }}</a>
+      {%- include layout/navbar.html -%}
+
+      <div class="default wrap"{% if content_width %} style="--wrap-width: {{ content_width | escape }}px"{% endif %}>
+        <main class="content" id="main-content" tabindex="-1">
+          {%- if is_weblog -%}
+            <div class="weblog-navigation">
+              <div class="list-header">
+                {%- assign weblog_title = navbar.menu.blog.title | default: 'weblog' | remove_first: '/' | remove_first: 'ls ' -%}
+                {%- assign weblog = site.pages | where: 'url', blog_path | first -%}
+                <h2>/{{ weblog_title | escape }}</h2>
+                {%- if weblog.description -%}{{ weblog.description | markdownify }}{%- endif -%}
+              </div>
+              {%- include layout/blog_search.html -%}
+            </div>
+            <div id="weblog-content" data-view="{{ page.layout | escape }}" tabindex="-1">
+              {%- if page.layout == 'blog/index' -%}{%- include layout/blog_search.html panel=true -%}{%- endif -%}
+              {{ content }}
+            </div>
+          {%- else -%}
+            {{ content }}
+          {%- endif -%}
+        </main>
+      </div>
+
+      {%- include layout/footer.html -%}
+
+      <!-- scripts -->
+      <script src="{{ '/assets/vendors/bootstrap-5.2.3/js/bootstrap.bundle.min.js' | relative_url }}"></script>
+      <script src="{{ '/assets/js/default.js' | relative_url }}"></script>
+      {%- if is_weblog and blog.search.enable -%}
+        <script src="{{ '/assets/vendors/fuse.min.js' | relative_url }}" defer></script>
+      {%- endif -%}
+      <script src="{{ js_path | append: 'blog.js' | relative_url }}"></script>
+      <script src="{{ js_path | append: 'home.js' | relative_url }}"></script>
+      <script src="{{ '/assets/js/page.js' | relative_url }}"></script>
+      <script src="{{ js_path | append: 'contact.js' | relative_url }}"></script>
+      <script src="{{ js_path | append: 'donate.js' | relative_url }}"></script>
+      {%- if is_weblog and blog.tags.per_page > 0 -%}
+        <script src="{{ '/assets/js/tag_pages.js' | relative_url }}"></script>
+      {%- endif -%}
+      {%- if page.toc.enable -%}
+        <script src="{{ js_path | append: 'toc.js' | relative_url }}"></script>
+      {%- endif -%}
+    <!-- scripts -->
+    </body>
+  <!-- body -->
+  </html>
+
+{%- else -%}
+  {%- include layout/maintenance.html -%}
+{%- endif -%}

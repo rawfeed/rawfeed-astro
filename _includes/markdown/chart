@@ -1,0 +1,15 @@
+{%- include assigned -%}
+
+<canvas
+  class="chart{% if default.rounding %} rounding-plugins{% endif %}"
+  id="chart-{{ include.label | slugify }}"
+  data-label="{{ include.label | default: 'Dataset' }}"
+  data-type="{{ include.type | default: 'line' }}"
+  data-labels="{{ include.labels }}"
+  data-data="{{ include.data }}"
+  data-color="{{ include.color | default: '#00bfff' }}"
+>
+</canvas>
+
+<script src="{{ '/assets/js/chart-loader.js' | relative_url }}" data-src="{{ '/assets/vendors/chartjs-4.6.3/chart.umd.js' | relative_url }}" defer></script>
+

@@ -1,0 +1,13 @@
+---
+import { routes, render } from '../site.mjs';
+
+export function getStaticPaths() {
+  return routes.map(page => ({
+    params: { route: page.url.replace(/^\/|\/$/g, '') || undefined },
+    props: { page },
+  }));
+}
+
+const html = await render(Astro.props.page);
+---
+<Fragment set:html={html} />

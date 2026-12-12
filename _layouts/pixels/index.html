@@ -1,0 +1,42 @@
+---
+layout: default
+---
+{%- include assigned -%}
+
+{%- assign lang_pixels = site.pixels -%}
+{%- if multilang -%}
+  {%- assign lang_pixels = site.pixels | where: 'lang_code', lang_code -%}
+{%- endif -%}
+
+<section class="pixels{% if default.background_focus %} background_focus{% endif %}{% if default.rounding %} rounding{% endif %}"{% if pixels.layout.width %} style="max-width: {{ pixels.layout.width | escape }}px"{% endif %}>
+  {%- if page.description -%}
+    <div class="pixels-description">
+      <span>»&nbsp;</span>
+      {{ page.description | markdownify }}
+    </div>
+  {%- endif -%}
+
+  {%- if pixels.title -%}
+    <h1 class="pixels-title">[&nbsp;{{ pixels.title | default: 'pixels' }}:&nbsp;&nbsp;{{ lang_pixels.size }}&nbsp;]</h1>
+  {%- endif -%}
+
+  <div class="pixels-grid">
+    {%- for item in lang_pixels -%}
+      {%- if item.image.path -%}
+        <a href="{{ item.url | relative_url }}">
+          <div class="pixels-item{% if default.rounding %} rounding{% endif %}">
+            <div class="pixels-overlay-card">
+              <img src="{{ item.image.path | relative_url }}" alt="{{ item.title | escape }}" decoding="async"{% if forloop.index > 6 %} loading="lazy"{% endif %}>
+              <div class="overlay">
+                <div class="text-center overlay-content">
+                  <small class="date">{% datelang item.date %}</small>
+                  <p class="mb-0 desc">{{ item.content | strip_html | truncate: 50 }}</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </a>
+      {%- endif -%}
+    {%- endfor -%}
+  </div>
+</section>

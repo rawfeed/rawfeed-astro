@@ -1,0 +1,149 @@
+{%- include assigned -%}
+{%- assign index = site.pages | where: 'path', 'index.md' | first -%}
+{%- assign blog_page = site.defaults | where_exp: 'item', "item.scope.path == '_posts'" | last -%}
+{%- assign pixels_page = site.defaults | where_exp: 'item', "item.scope.path == '_pixels'" | last -%}
+{%- assign weblog_title = navbar.menu.blog.title | default: 'weblog' | remove_first: '/' | remove_first: 'ls ' -%}
+{%- assign directory = page.url | remove_first: home_path | remove: 'index.html' -%}
+
+<!-- modal avatar -->
+<div
+  class="modal fade"
+  id="avatarModal"
+  tabindex="-1"
+  aria-label="{{ navbar.avatar.modal_label | default: 'Avatar' | escape }}"
+  aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content bg-transparent border-0 shadow-none">
+      <div class="modal-body d-flex justify-content-center">
+        <img
+          id="modalAvatar"
+          decoding="async"
+          class="avatar-img{% if default.rounding %} rounding{% endif %}"
+          src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="
+          alt="">
+      </div>
+    </div>
+  </div>
+</div>
+<!-- modal avatar -->
+
+<header class="navigation wrap"{% if navbar.width %} style="--wrap-width: {{ navbar.width | escape }}px"{% endif %}>
+  <div class="topline">
+    <span>[ <a href="{{ home_url }}">{{ navbar.menu.home.title | default: '/home' | escape }}</a> ]
+      {%- if page.url == home_path or page.url == home_index_path %} ~
+      {%- elsif page.layout == 'blog/index' %} ~/{{ weblog_title | escape }}
+      {%- else %} ~/{{ directory | remove_first: '/' | escape }}
+      {%- endif -%}
+    </span>
+    <div class="preferences">
+      {%- if multilang -%}
+        {%- include layout/lang_switch.html -%}
+        <span aria-hidden="true">·</span>
+      {%- endif -%}
+      <button
+        type="button"
+        id="toggle-theme"
+        class="theme-toggle text-link"
+        aria-label="{{ navbar.theme_toggle | default: 'Toggle light/dark theme' | escape }}"
+        aria-pressed="false"><span class="theme-target-dark">[ {{ navbar.theme_dark | default: 'dark' | escape }} ]</span><span class="theme-target-light">[ {{ navbar.theme_light | default: 'light' | escape }} ]</span></button>
+    </div>
+  </div>
+  <div class="masthead">
+      {%- assign images_ = site.static_files | map: 'path' -%}
+      {%- assign avatar_path_light = navbar.avatar.image.front.light -%}
+      {%- assign avatar_path_dark = navbar.avatar.image.front.dark -%}
+      {%- assign avatar_path_back = navbar.avatar.image.back -%}
+
+      {%- if images_ contains avatar_path_light and images_ contains avatar_path_dark and images_ contains avatar_path_back
+      -%}
+        <div class="avatar-wrapper site-mark{% if navbar.avatar.mark and navbar.avatar.mark != '' %} site-mark--text{% endif %}">
+          <div class="avatar-flipper light-theme {% if navbar.avatar.open %}avatar-flipper__open-true{% endif %}{% if navbar.avatar.flip %} can-flip{% endif %}"{% if navbar.avatar.open %} role="button" tabindex="0" aria-haspopup="dialog" aria-label="{{ navbar.avatar.label | default: 'Open the avatar picture' | escape }}"{% endif %}>
+            <div class="avatar-card">
+              <div class="avatar-front">
+                {%- if navbar.avatar.mark and navbar.avatar.mark != '' -%}
+                  <span class="avatar-mark" aria-hidden="true">{{ navbar.avatar.mark | escape }}</span>
+                {%- endif -%}
+                <img
+                  id="avatarImgLight"
+                  decoding="async"
+                  class="avatar-img{% if default.rounding %} rounding{% endif %}"
+                  src="{{ avatar_path_light | relative_url }}"
+                  alt="{{ site_title | escape }}">
+              </div>
+              <div class="avatar-back">
+                <img
+                  class="avatar-img{% if default.rounding %} rounding{% endif %}"
+                  src="{{ avatar_path_back | relative_url }}"
+                  loading="lazy"
+                  decoding="async"
+                  alt="">
+              </div>
+            </div>
+          </div>
+
+          <div class="avatar-flipper dark-theme {% if navbar.avatar.open %} avatar-flipper__open-true{% endif %}{% if navbar.avatar.flip %} can-flip{% endif %}"{% if navbar.avatar.open %} role="button" tabindex="0" aria-haspopup="dialog" aria-label="{{ navbar.avatar.label | default: 'Open the avatar picture' | escape }}"{% endif %}>
+            <div class="avatar-card">
+              <div class="avatar-front">
+                {%- if navbar.avatar.mark and navbar.avatar.mark != '' -%}
+                  <span class="avatar-mark" aria-hidden="true">{{ navbar.avatar.mark | escape }}</span>
+                {%- endif -%}
+                <img
+                  id="avatarImgDark"
+                  decoding="async"
+                  class="avatar-img{% if default.rounding %} rounding{% endif %}"
+                  src="{{ avatar_path_dark | relative_url }}"
+                  alt="{{ site_title | escape }}">
+              </div>
+              <div class="avatar-back">
+                <img
+                  class="avatar-img{% if default.rounding %} rounding{% endif %}"
+                  src="{{ avatar_path_back | relative_url }}"
+                  loading="lazy"
+                  decoding="async"
+                  alt="">
+              </div>
+            </div>
+          </div>
+        </div>
+      {%- else -%}
+        <span class="site-mark" aria-hidden="true">{% if navbar.avatar.mark and navbar.avatar.mark != '' %}{{ navbar.avatar.mark | escape }}{% else %}{~}{% endif %}</span>
+      {%- endif -%}
+    <div>
+      {%- if page.url == home_path and page.layout != 'blog/index' -%}
+        <h1 class="title">{{ navbar.title | default: theme_name | escape }}</h1>
+      {%- else -%}
+        <div class="title">{{ navbar.title | default: theme_name | escape }}</div>
+      {%- endif -%}
+      <p class="description">{{ navbar.description | default: 'A batteries-included Jekyll framework and CLI' | escape }}</p>
+    </div>
+  </div>
+
+  <nav class="menu" role="navigation" aria-label="{{ navbar.menu.label | default: 'Main menu' | escape }}">
+    <span class="menu-prefix">{{ navbar.menu.title | default: 'menu' | escape }} »</span>
+    {%- if blog_page.values.published or index.layout == 'blog/index' or index.layout == 'blog' -%}
+      {%- assign weblog_url = blog_url -%}
+      {%- if index.layout == 'blog/index' or index.layout == 'blog' -%}
+        {%- assign weblog_url = home_url -%}
+      {%- endif -%}
+      <span class="menu-wrap-link"><a{% if is_weblog %} class="menu-active"{% endif %} href="{{ weblog_url }}"{% if page.layout == 'blog/index' %} aria-current="page"{% endif %}>{{ weblog_title | escape }}</a></span>
+    {%- endif -%}
+    {%- if pixels_page.values.published -%}
+      <span class="menu-wrap-link"><a{% if page.url contains pixels_path %} class="menu-active"{% endif %} href="{{ pixels_url }}"{% if page.url == pixels_path %} aria-current="page"{% endif %}>{{ navbar.menu.pixels.title | default: 'pixels' | escape }}</a></span>
+    {%- endif -%}
+    {%- assign sorted_pages = site.pages | sort: 'order' -%}
+    {%- for item in sorted_pages -%}
+      {%- if multilang and item.lang_code != lang_code -%}{%- continue -%}{%- endif -%}
+      {%- if item.path contains '_pages/' and item.published != false and item.in_menu -%}
+        {%- unless item.url contains '/tags/' or item.url contains '404.html' or item.layout contains 'blog/' -%}
+          <span class="menu-wrap-link">
+            <a{% if page.url == item.url %} class="menu-active"{% endif %} href="{{ item.url | relative_url }}"{% if page.url == item.url %} aria-current="page"{% endif %}>{{ item.title | downcase | escape }}</a>
+          </span>
+        {%- endunless -%}
+      {%- endif -%}
+    {%- endfor -%}
+    {%- assign files_in_pub = site.static_files | where_exp: 'item', 'item.path contains pub_url' -%}
+    {%- if files_in_pub.size > 0 -%}
+      <span class="menu-wrap-link"><a href="{{ pub_url | relative_url }}">{{ navbar.menu.pub.title | default: 'pub' | escape }}</a></span>
+    {%- endif -%}
+  </nav>
+</header>

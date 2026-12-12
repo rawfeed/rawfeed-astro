@@ -1,0 +1,15 @@
+@use "../components/index";
+
+.maintenance {
+  &-gif {
+    @extend %gif_border;
+  }
+
+  &-title {
+    color: var(--text-color);
+  }
+
+  &-subtitle {
+    color: var(--text-muted-color);
+  }
+}

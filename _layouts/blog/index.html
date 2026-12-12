@@ -1,0 +1,49 @@
+---
+layout: default
+---
+{%- include assigned -%}
+
+{%- comment -%} With several languages, only the posts of this page's language are listed. {%- endcomment -%}
+{%- assign lang_posts = site.posts -%}
+{%- if multilang -%}
+  {%- assign lang_posts = site.posts | where: 'lang_code', lang_code -%}
+{%- endif -%}
+
+{%- if page.pagination.enabled == true and site.pagination.enabled == true -%}
+  {%- assign count_posts = paginator.total_posts -%}
+{%- else -%}
+  {%- assign count_posts = 0 -%}
+  {%- for _ in lang_posts -%}
+    {%- capture count_posts -%} {{ count_posts | plus: 1 }} {%- endcapture -%}
+  {%- endfor -%}
+{%- endif -%}
+
+<div id="blog" class="blog{% if default.background_focus %} background_focus{% endif %}{% if default.rounding %} rounding{% endif %}">
+  <div id="posts">
+    <h2 class="blog-subtitle">[ {{ blog.subtitle | default: 'posts' | escape }}: {{ count_posts | plus: 0 }} ]</h2>
+
+    {%- if lang_posts.size > 0 -%}
+      <ul class="blog-list">
+        {%- if page.pagination.enabled == true and site.pagination.enabled == true -%}
+          {%- assign posts = paginator.posts -%}
+        {%- else -%}
+          {%- assign posts = lang_posts -%}
+        {%- endif -%}
+
+        {%- for post in posts -%}
+          <li class="blog-list__item">
+            <time class="blog-list__meta" datetime="{{ post.date | date_to_xmlschema }}">{% datelang post.date %}</time>
+            <div>
+              <a class="blog-list__link" href="{{ post.url | relative_url }}">{{ post.title | escape }}</a>
+              {%- if post.draft %}
+                <span class="draft-badge">[&nbsp;{{ blog.draft_badge | default: "this is a draft" }}&nbsp;]</span>
+              {%- endif -%}
+            </div>
+          </li>
+        {%- endfor -%}
+      </ul>
+    {%- endif -%}
+
+    {%- include layout/paginator.html -%}
+  </div>
+</div>

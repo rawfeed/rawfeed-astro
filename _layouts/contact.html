@@ -1,0 +1,120 @@
+---
+layout: default
+---
+
+{%- include assigned -%}
+{%- include contact/captcha -%}
+
+{%- if captcha_enabled -%}
+
+  {%- case captcha_type -%}
+    {%- when 'score' -%}
+      <script src="https://www.google.com/recaptcha/enterprise.js?render={{ captcha_site_key | url_encode }}" async defer></script>
+    {%- when 'checkbox' -%}
+      <script src="https://www.google.com/recaptcha/enterprise.js" async defer></script>
+    {%- when 'legacy' -%}
+      <script src="https://www.google.com/recaptcha/api.js" async defer></script>
+    {%- when 'widget' -%}
+      <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+  {%- endcase %}
+
+  <div id="contact" class="contact{% if default.background_focus %} background_focus{% endif %} {% if default.rounding %} rounding{% endif %}">
+
+    <div
+      class="modal fade"
+      id="contactMessageModal"
+      tabindex="-1"
+      aria-labelledby="contactMessageModalLabel"
+      aria-hidden="true"
+      data-bs-backdrop="static"
+      data-bs-keyboard="false">
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title" id="contactMessageModalLabel"></h5>
+            <button
+              type="button"
+              class="btn-close"
+              data-bs-dismiss="modal"
+              aria-label="Close"></button>
+          </div>
+          <div class="modal-body"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row">
+      <span class="contact-title">
+        <strong>[&nbsp;{{ page.title | downcase }}&nbsp;]</strong>
+      </span>
+      <form id="contactForm" class="mt-4 contact-form" method="post">
+        <div class="mb-3">
+          <input
+            id="inputName"
+            name="name"
+            type="text"
+            placeholder="{{ contact.name.placeholder | default: 'First and last name' }}"
+            class="form-control contact-form__name"
+            required>
+        </div>
+        <div class="mb-3">
+          <input
+            id="inputEmail"
+            name="email"
+            type="email"
+            placeholder="{{ contact.email.placeholder | default: 'Your best email address' }}"
+            class="form-control contact-form__email"
+            aria-describedby="emailHelp"
+            required>
+          <div id="emailHelp" class="form-text contact-form__help">
+            {{ contact.email.help | default: "We'll never share your email with anyone else." }}
+          </div>
+        </div>
+        <textarea
+          id="textMessage"
+          name="message"
+          class="form-control contact-form__message"
+          placeholder="{{ contact.message.placeholder | default: 'Write your message here' }}"
+          style="min-height: 150px"
+          required></textarea>
+        <small style="display: block; font-size: 8pt; opacity: .6">{{ contact.message.characters.warning.content }}</small>
+        {%- case captcha_type -%}
+          {%- when 'checkbox' or 'legacy' %}
+            <!-- TODO: Make reCAPTCHA change themes instantly -->
+            <div
+              id="g-recaptcha"
+              class="g-recaptcha contact-form__captcha"
+              data-sitekey="{{ captcha_site_key }}"
+              {% if captcha_type == 'checkbox' %}data-action="{{ captcha_action }}"{% endif %}></div>
+          {%- when 'widget' %}
+            <div
+              id="cf-turnstile"
+              class="cf-turnstile contact-form__captcha"
+              data-sitekey="{{ captcha_site_key }}"
+              data-action="{{ captcha_action }}"
+              data-theme="{{ captcha_theme }}"></div>
+          {%- when 'score' %}
+            <small class="contact-form__captcha-notice">
+              {{ contact.captcha.notice | default: 'This form is protected by Google Cloud Fraud Defense (reCAPTCHA).' }}
+            </small>
+        {%- endcase %}
+        <div class="d-flex justify-content-end mb-5">
+          <button
+            id="submitButton"
+            type="submit"
+            class="btn contact-form__submit">
+            {{ contact.button.text | default: 'Send!' }}
+          </button>
+        </div>
+      </form>
+    </div>
+    <div class="row">
+      <div class="contact-content">{{ content }}</div>
+    </div>
+  </div>
+
+{%- else -%}
+
+  {%- include contact/setup-guide -%}
+
+{%- endif -%}
