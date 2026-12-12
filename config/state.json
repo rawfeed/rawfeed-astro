@@ -1,0 +1,5 @@
+{
+  "languages": ["en-us", "pt-br"],
+  "blog": { "published": true, "pagination": true },
+  "pixels": { "published": true }
+}
