@@ -18,7 +18,20 @@ npm ci
 npm run dev
 ```
 
-Use `npm run serve` to start on port 4000. Create an independent site copy with `npm run new -- my-site`. Pass `--force` to use a non-empty destination. Existing files are saved in a backup directory inside the target.
+Use `npm run serve` to start on port 4000.
+
+## Create a new site
+
+Create an independent site copy with `npm run rawfeed -- new my-site`. Then install its dependencies before using it:
+
+```sh
+npm run rawfeed -- new my-site
+cd my-site
+npm install
+npm run dev
+```
+
+Pass `--force` to use a non-empty destination. Existing files that would be overwritten are saved in a backup directory inside the target.
 
 ## Build
 
