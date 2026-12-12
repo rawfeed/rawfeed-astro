@@ -11,7 +11,7 @@
  *   Google Cloud Fraud Defense - option A (recommended, CreateAssessment):
  *     FRAUD_DEFENSE_PROJECT_ID  Google Cloud project ID
  *     FRAUD_DEFENSE_API_KEY     API key restricted to the "reCAPTCHA Enterprise API"
- *     FRAUD_DEFENSE_SITE_KEY    Key ID (same value as site_key in _data/screen/head.yml)
+ *     FRAUD_DEFENSE_SITE_KEY    Key ID (same value as site_key in config/integrations.ts)
  *
  *   Google Cloud Fraud Defense - option B (legacy SiteVerify):
  *     FRAUD_DEFENSE_SECRET_KEY  Legacy secret key (RECAPTCHA_SECRET_KEY is also accepted)
@@ -30,7 +30,7 @@ const SITE = "https://example.com";                             // your site URL
 const LOGO_URL = "https://example.com/assets/images/logo.png";  // "" to hide the logo
 const MINIMUM_MESSAGE = 50;                                     // same as contact.message.characters.min
 const MAXIMUM_MESSAGE = 5000;
-const EXPECTED_ACTION = "contact";                              // same as the captcha "action" in head.yml
+const EXPECTED_ACTION = "contact";                              // same as the captcha "action" in config/integrations.ts
 const MIN_SCORE = 0.5;                                          // Fraud Defense: 0.0 (bot) ... 1.0 (human)
 const ALLOWED_HOSTNAMES = ["example.com", "localhost"];         // subdomains included; [] disables the check
 const RATE_LIMIT_SECONDS = 60;                                  // one message per e-mail address per period

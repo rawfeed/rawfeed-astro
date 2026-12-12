@@ -20,6 +20,7 @@ Install Node.js 22.23.4 or newer and run `npm ci`. Use `npm run serve` for the d
 - `src/layouts/` and `src/components/` draw every page. `src/components/SitePage.astro` maps the `layout` of a page to its component in `src/components/layouts/`; an unknown layout stops the build.
 - `src/view.mjs` gives the components the language, paths, screen texts and settings; `src/integrations.mjs` resolves the CAPTCHA and analytics settings.
 - Liquid is used only by content (`{% include markdown/... %}` and `{% highlight %}` in posts and pages), the shortcodes in `_includes/markdown/`, the scripts in `assets/js/` and the feeds in `_includes/feed/`.
+- `config/` holds the settings (see [Configuration](../user-guide/04-configuration.md)). `astro.config.mjs` only passes them to Astro, and the CLI imports them directly, so they use erasable TypeScript only (no `enum` or `namespace`) and `.ts` extensions in imports.
 - `_includes/`, `_sass/`, `assets/`, `_data/`, and content folders retain the rawfeed-astro organization.
 - `scripts/` contains the local command line and maintenance tools (see below).
 - `tests/` checks generated routes, assets, and command workflows: `build.test.mjs` for the built site and `commands.test.mjs` for the commands.
@@ -30,7 +31,7 @@ The site is generated statically by Astro. Keep content and settings in the exis
 
 `scripts/` is separate from `src/`, which renders the site. The files are:
 
-- `rawfeed.mjs`: the entry point of `npm run rawfeed`. It defines every command with Commander (groups, options, and help examples), and it adapts the `ai` and `help` forms. Commands other than `ai` and `version` stop unless the folder has a `_config.yml`.
+- `rawfeed.mjs`: the entry point of `npm run rawfeed`. It defines every command with Commander (groups, options, and help examples), and it adapts the `ai` and `help` forms. Commands other than `ai` and `version` stop unless the folder has `config/index.ts` and `config/state.json`.
 - `lib/ui.mjs`: terminal messages, questions (`ask`, `confirm`), expected failures (`Fail`), and writes that go through a temporary file.
 - `lib/project.mjs`: the site checks, the language list, language code normalization, and YAML editing that keeps comments.
 - `lib/content.mjs`: `create:*`, `restore:*`, `post:list`, and `post:draft`.

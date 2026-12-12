@@ -30,7 +30,7 @@ Unknown options and extra arguments are errors, except for `serve`, `build`, and
 
 `backup` writes to `tmp/`. With `-d`, it writes to another folder, which must already exist. `-a` adds a path inside the project and can be repeated; paths outside the project are skipped. Symbolic links are not included. The `zip` executable is required.
 
-`doctor` checks `url`, `baseurl`, `robots.txt`, the sitemap, internal links, the contact form, comments, and analytics. Internal links are checked in `dist/`, so run `build` first. It exits with status 1 when it finds errors.
+`doctor` checks `url` and `base` in `config/site.ts`, `robots.txt`, the sitemap, internal links, the contact form, comments, and analytics. It warns when a `_config.yml` is still present, because that file is no longer read. Internal links are checked in `dist/`, so run `build` first. It exits with status 1 when it finds errors.
 
 ### Headers
 
@@ -54,8 +54,8 @@ The files set HSTS, `Cross-Origin-Opener-Policy`, the `frame-ancestors` policy, 
 - `post:list` accepts `--tag`, `--date` (a prefix such as `2026-01`), and `--lang`. Without `--lang`, it lists the posts of every language folder.
 - `restore:contact`, `restore:donate`, `restore:licenses`, `restore:resume` write an example page to `_pages/` (or `_pages/<code>/` with `--lang`) with `published: false`. They ask before overwriting a file; `-y` skips the question.
 - `home:about`, `home:blog` change the home page.
-- `blog:enable`, `blog:disable`, `pixels:enable`, `pixels:disable` switch site sections. They also change the section pages in `_pages/<lang>/`.
-- `lang:add CODE` prepares a language: it copies the interface data, the pages, the home page, and the section pages into `_data/screen/<code>/` and `_pages/<code>/`, and adds the code to `layout.language.available`. Existing copies are kept. Then translate the copies.
+- `blog:enable`, `blog:disable`, `pixels:enable`, `pixels:disable` switch site sections. They write `blog` and `pixels` in `config/state.json` and change the section pages in `_pages/<lang>/`. The previous `config/state.json` is kept as `config/state.json.bak`.
+- `lang:add CODE` prepares a language: it copies the interface data, the pages, the home page, and the section pages into `_data/screen/<code>/` and `_pages/<code>/`, and adds the code to `languages` in `config/state.json`. Existing copies are kept. Then translate the copies.
 - `lang:rm CODE` lists the folders and files it deletes and asks before removing them; `-y` skips the question.
 
 Set `date=YYYY-MM-DD` before a content command to choose its date, for example `date=2026-01-02 npm run rawfeed -- create:draft`.

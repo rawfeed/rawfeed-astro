@@ -2,8 +2,8 @@
 
 {%- comment -%}
   LANGUAGE
-  layout.language.default (_data/generic.yml) is the language of the files at the root; its URLs
-  have no prefix. With more languages (layout.language.available) the rawfeed-astro i18n support sets
+  language.default (config/i18n.ts) is the language of the files at the root; its URLs
+  have no prefix. With more languages (config/state.json) the rawfeed-astro i18n support sets
   site.rawfeed_i18n. Pages without a language (404, pub/) use the default one.
   Outputs: multilang, lang_code, html_lang, lang_list, lang_paths
 {%- endcomment -%}
