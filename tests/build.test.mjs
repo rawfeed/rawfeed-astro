@@ -96,3 +96,11 @@ test('keeps a highlighted block with blank lines in one piece, one number per li
   assert.equal(gutter.length, code.length);
   assert.doesNotMatch(blocks[0][1], /<p>/);
 });
+
+test('draws the chart include as a canvas, not as text', () => {
+  for (const page of ['blog/content-styles-and-codeblocks/index.html', 'any-page/index.html']) {
+    const html = read(page);
+    assert.match(html, /<div class="chart-box">\s*<canvas class="chart/, page);
+    assert.doesNotMatch(html, /&lt;canvas/, page);
+  }
+});
