@@ -34,6 +34,10 @@
 {%- assign blog_path = lang_paths.blog | default: '/blog/' -%}
 {%- assign pixels_path = lang_paths.pixels | default: '/pixels/' -%}
 {%- assign tags_path = lang_paths.tags | default: '/blog/tags/' -%}
+{%- assign is_weblog = false -%}
+{%- if page.url contains blog_path or page.layout contains 'blog/' -%}
+  {%- assign is_weblog = true -%}
+{%- endif -%}
 {%- assign home_index_path = home_path | append: 'index.html' -%}
 {%- assign blog_index_path = blog_path | append: 'index.html' -%}
 {%- assign blog_page_path = blog_path | append: 'page/' -%}
