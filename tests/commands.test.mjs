@@ -153,9 +153,11 @@ test("shows help for every command", () => {
   assert.match(help("help", "lang:rm"), /npm run rawfeed -- lang:rm \[options\] <code>/);
   assert.match(help("-v"), /^rawfeed-astro \d/);
   assert.equal(help("version"), help("-v"));
-  // Every command runs as "npm run rawfeed --"; only Astro's usual scripts remain.
+  // Every command runs as "npm run rawfeed --"; the scripts left are Astro's usual ones and
+  // "astro", which runs Astro (npm run astro stop).
   const { scripts } = JSON.parse(fs.readFileSync("package.json", "utf8"));
   assert.deepEqual(Object.keys(scripts).sort(), [
+    "astro",
     "build",
     "preview",
     "rawfeed",
@@ -331,4 +333,9 @@ test("uses the same index and post item in the tag, category and archive pages",
     assert.match(html, /class="blog-list__description"/, name);
     assert.match(html, /class="blog-list__tags"/, name);
   }
+});
+
+test("stops the Astro servers of the project, and says so when there are none", (t) => {
+  const { run } = site(t);
+  assert.match(run(["astro", "stop"]), /No Astro server is running in this project/);
 });

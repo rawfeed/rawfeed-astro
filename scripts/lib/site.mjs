@@ -52,6 +52,59 @@ export async function site(command, args) {
   if (command === "build") await minify(flag(options, "--outDir") || "dist");
 }
 
+// Stops every Astro server of this project: the background one of `astro dev` and any
+// `astro dev` or `astro preview` running in the foreground. Other projects are left alone.
+export function stopServers() {
+  const root = fs.realpathSync(".");
+  const running = astroProcesses(root).filter(alive);
+  // Astro's own stop first, so the background server shuts down the way it expects.
+  spawnSync("node", [ASTRO, "dev", "stop"], { stdio: "ignore" });
+  const stopped = [];
+  for (const pid of running) {
+    // Usually already gone with Astro's stop; signal only what is still up.
+    if (!alive(pid)) {
+      stopped.push(pid);
+      continue;
+    }
+    try {
+      process.kill(pid, "SIGTERM");
+      stopped.push(pid);
+    } catch (error) {
+      warn(`[!] Could not stop the process ${pid}: ${error.message}`);
+    }
+  }
+  if (stopped.length) ok(`Stopped ${stopped.length} Astro server(s): ${stopped.join(", ")}`);
+  else info("No Astro server is running in this project.");
+}
+
+// Pids of `astro dev` and `astro preview` whose working directory is the project.
+function astroProcesses(root) {
+  const listed = spawnSync("ps", ["-eo", "pid=,args="], { encoding: "utf8" });
+  const pids = [];
+  for (const line of (listed.stdout || "").split("\n")) {
+    const match = line.trim().match(/^(\d+)\s+(.*)$/);
+    if (!match || Number(match[1]) === process.pid) continue;
+    // Only node processes running Astro; a shell that merely mentions it is not a server.
+    if (!/^(\S*\/)?node\s+\S*astro\.mjs\s+(dev|preview)\b/.test(match[2])) continue;
+    // The working directory tells the projects apart. Linux only (/proc).
+    try {
+      if (fs.realpathSync(`/proc/${match[1]}/cwd`) === root) pids.push(Number(match[1]));
+    } catch {
+      // The process ended meanwhile, or it is not readable.
+    }
+  }
+  return pids;
+}
+
+const alive = (pid) => {
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch {
+    return false;
+  }
+};
+
 export function install() {
   info("Installing dependencies...");
   run("npm", ["install"]);

@@ -10,6 +10,7 @@ Install Node.js 22.23.4 or newer and run `npm ci`. Use `npm run serve` for the d
 - `serve`: runs the rawfeed `serve` command, the development server on port 4321 (Astro `dev`).
 - `build`: runs the rawfeed `build` command, which builds the site and then minifies it.
 - `preview`: runs `astro preview`.
+- `astro`: runs Astro with the given arguments; `npm run astro stop` stops every Astro server of this project (the background one of `serve` and any `astro dev` or `astro preview` in the foreground).
 - `test`: runs `npm run build`, then `node --test`.
 
 ## Project structure

@@ -10,6 +10,7 @@ import { addLanguage, removeLanguage } from "./lib/languages.mjs";
 import {
   astro,
   backup,
+  stopServers,
   clean,
   createSite,
   install,
@@ -76,6 +77,15 @@ forward(
 ).action((args) => site("build", args));
 forward(command("preview", "Preview the built site")).action((args) =>
   astro(["preview", ...args]),
+);
+// `astro stop` stops every Astro server of this project; other arguments go to Astro.
+forward(
+  command("astro", "Run Astro, or stop its servers with `astro stop`", [
+    "astro stop",
+    "astro --help",
+  ]),
+).action((args) =>
+  args.length === 1 && args[0] === "stop" ? stopServers() : astro(args),
 );
 command("test", "Build the site and run the tests").action(() =>
   run("npm", ["test"]),

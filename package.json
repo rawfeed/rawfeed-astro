@@ -7,6 +7,7 @@
     "build": "node scripts/rawfeed.mjs build",
     "serve": "node scripts/rawfeed.mjs serve",
     "preview": "astro preview",
+    "astro": "node scripts/rawfeed.mjs astro",
     "test": "npm run build && node --test"
   },
   "keywords": [],
