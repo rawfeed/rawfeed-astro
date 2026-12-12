@@ -275,6 +275,42 @@ test("checks the site, writes headers and backs it up", (t) => {
   assert.match(run(["doctor"], { cwd: empty, status: 1 }), /config\/index\.ts or config\/state\.json not found/);
 });
 
+test("translates the interface texts of config/screen and rejects code in the answer", (t) => {
+  const { root, run, file } = site(t);
+  fs.symlinkSync(path.resolve("node_modules"), path.join(root, "node_modules"), "junction");
+  assert.equal(fs.existsSync(path.join(root, "_data")), false);
+  run(["lang:add", "es"]);
+  // A fake Claude Code that answers with the source, after a replacement.
+  const mock = (from, to) =>
+    fs.writeFileSync(
+      path.join(root, "test-bin", "claude"),
+      "#!/usr/bin/env node\n" +
+        "import fs from 'node:fs';const prompt=fs.readFileSync(0,'utf8');" +
+        "if(process.argv[2]==='auth'){console.log('{\\\"loggedIn\\\":true}');process.exit(0)}" +
+        "const source=prompt.split('<<<SOURCE\\n').pop().split('\\nSOURCE>>>')[0];" +
+        `console.log('<<<RAWFEED_TRANSLATION\\n'+source.replace(${JSON.stringify(from)},${JSON.stringify(to)})+'\\nRAWFEED_TRANSLATION>>>');`,
+      { mode: 0o755 },
+    );
+  const only = (name) => [
+    "config:translate", "-a", "claude", "-l", "es", "-y", "-i",
+    fs.readdirSync(path.join(root, "config/screen")).filter((f) => f.endsWith(".ts") && f !== name).join(","),
+  ];
+  mock("subtitle: 'posts'", "subtitle: 'entradas'");
+  run(only("blog.ts"));
+  const blog = file("config/screen/es/blog.ts");
+  assert.match(blog, /^\/\/ rawfeed_source: \w+\n/);
+  assert.match(blog, /subtitle: 'entradas'/);
+  assert.match(run(["config:translate", "-l", "es", "-n"]), /1 file\(s\) up to date/);
+  // An answer with code is never written, nor run.
+  const before = file("config/screen/es/footer.ts");
+  mock("title: 'rawfeed-astro'", "title: process.exit(9)");
+  assert.match(run(only("footer.ts"), { status: 1 }), /not a data module/);
+  assert.equal(file("config/screen/es/footer.ts"), before);
+  run(["build"]);
+  assert.match(file("dist/es/blog/index.html"), /entradas/);
+  assert.doesNotMatch(file("dist/blog/index.html"), /entradas/);
+});
+
 test("reads url, base and the sections from config/", (t) => {
   const { root, run, file } = site(t);
   fs.symlinkSync(path.resolve("node_modules"), path.join(root, "node_modules"), "junction");
@@ -323,12 +359,12 @@ test("shows the pub menu link only when pub/ has published files", (t) => {
 test("hides the description and tags of the blog list when blog.list turns them off", (t) => {
   const { root, run, file } = site(t);
   fs.symlinkSync(path.resolve("node_modules"), path.join(root, "node_modules"), "junction");
-  const settings = path.join(root, "_data/screen/blog.yml");
+  const settings = path.join(root, "config/screen/blog.ts");
   fs.writeFileSync(
     settings,
-    file("_data/screen/blog.yml")
-      .replace("    description: true", "    description: false")
-      .replace("    tags: true", "    tags: false"),
+    file("config/screen/blog.ts")
+      .replace("description: true,", "description: false,")
+      .replace("tags: true,", "tags: false,"),
   );
   run(["build"]);
   assert.match(file("dist/blog/index.html"), /blog-list__item/);
