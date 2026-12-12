@@ -233,8 +233,17 @@ test("switches sections off in every language", (t) => {
   for (const page of ["blog/index.md", "_pages/es/blog/index.md"])
     assert.match(file(page), /published: false/, page);
   assert.match(file("_pages/es/pixels/index.md"), /published: false/);
+  const state = () => JSON.parse(file("config/state.json"));
+  assert.deepEqual(state().languages, ["en-us", "pt-br", "es"]);
+  assert.deepEqual(state().blog, { published: false, pagination: false });
+  assert.deepEqual(state().pixels, { published: false });
+  run(["blog:enable"]);
+  run(["pixels:enable"]);
+  assert.deepEqual(state().blog, { published: true, pagination: true });
+  assert.deepEqual(state().pixels, { published: true });
   assert.match(run(["lang:rm", "es"], { input: "n\n" }), /Canceled/);
   assert.match(run(["lang:rm", "es", "-y"]), /Removed _pages\/es\//);
+  assert.deepEqual(state().languages, ["en-us", "pt-br"]);
   assert.match(run(["lang:rm", "es"]), /nothing of es/);
   assert.match(run(["post:list"]), /Blog Posts List/);
 });
@@ -263,7 +272,28 @@ test("checks the site, writes headers and backs it up", (t) => {
   assert.match(run(["clean"], { status: 1 }), /Missing argument/);
   assert.match(run(["clean", "--all"]), /No items to clean/);
   const empty = path.join(root, "test-bin");
-  assert.match(run(["doctor"], { cwd: empty, status: 1 }), /_config\.yml not found/);
+  assert.match(run(["doctor"], { cwd: empty, status: 1 }), /config\/index\.ts or config\/state\.json not found/);
+});
+
+test("reads url, base and the sections from config/", (t) => {
+  const { root, run, file } = site(t);
+  fs.symlinkSync(path.resolve("node_modules"), path.join(root, "node_modules"), "junction");
+  const settings = path.join(root, "config/site.ts");
+  fs.writeFileSync(
+    settings,
+    file("config/site.ts")
+      .replace("  url: '',", "  url: 'https://example.com',")
+      .replace("  base: '',", "  base: '/sub',"),
+  );
+  run(["pixels:disable"]);
+  run(["build"]);
+  assert.match(file("dist/sitemap.xml"), /https:\/\/example\.com\/sub\/blog\//);
+  assert.doesNotMatch(file("dist/sitemap.xml"), /\/pixels\//);
+  assert.match(file("dist/index.html"), /href="\/sub\/blog\//);
+  // Exit 1: the licenses page links to /pixels/, which is disabled here.
+  assert.match(run(["doctor"], { status: 1 }), /url is https:\/\/example\.com[\s\S]*base is \/sub/);
+  fs.writeFileSync(path.join(root, "_config.yml"), "url: ''\n");
+  assert.match(run(["doctor"], { status: 1 }), /_config\.yml is no longer read/);
 });
 
 test("shows the pub menu link only when pub/ has published files", (t) => {
