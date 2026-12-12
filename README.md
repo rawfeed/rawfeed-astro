@@ -11,7 +11,7 @@ npm run build
 npm run preview
 ```
 
-Use Node.js 22.23.4 or newer. Builds are written to `dist/`. Run `npm run serve` to start the Astro development server on port 4000.
+Use Node.js 22.23.4 or newer. Builds are written to `dist/`. Run `npm run serve` to start the Astro development server on port 4321.
 
 Edit the home page in `index.md`, posts in `_posts/`, pages in `_pages/`, and pixels in `_pixels/`. Drafts in `_drafts/` are available during development. Configure the production URL and base path in `_config.yml`, and appearance, languages, and integrations in `_data/`.
 

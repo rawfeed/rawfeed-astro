@@ -65,7 +65,7 @@ const withYes = (cmd) => cmd.option("-y, --yes", "do not ask to confirm");
 
 program.commandsGroup("Development:");
 forward(
-  command("serve", "Start the development server on port 4000", [
+  command("serve", "Start the development server on port 4321", [
     "serve --port 8080",
   ]),
 ).action((args) => site("serve", args));

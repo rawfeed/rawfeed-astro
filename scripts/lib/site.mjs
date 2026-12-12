@@ -47,7 +47,7 @@ export async function site(command, args) {
     .filter((arg) => !["--drafts", "--livereload", "--verbose"].includes(arg))
     .map((arg) => arg.replace(/^--destination(?==|$)/, "--outDir"));
   if (command === "serve" && !options.some((a) => /^--port(=|$)/.test(a)))
-    options.push("--port", "4000");
+    options.push("--port", "4321");
   astro([target, ...options]);
   if (command === "build") await minify(flag(options, "--outDir") || "dist");
 }

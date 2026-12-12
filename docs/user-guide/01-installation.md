@@ -18,7 +18,7 @@ npm ci
 npm run serve
 ```
 
-Use `npm run serve` to start on port 4000.
+Use `npm run serve` to start on port 4321.
 
 ## Create a new site
 

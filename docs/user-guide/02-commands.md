@@ -11,7 +11,7 @@ Unknown options and extra arguments are errors, except for `serve`, `build`, and
 | Command | Purpose |
 | --- | --- |
 | `install` | Install the dependencies (`npm install`) |
-| `serve` | Start the development server on port 4000 |
+| `serve` | Start the development server on port 4321 |
 | `build`, `preview` | Build the production site, minifying it, or preview it |
 | `test` | Build the site and run the tests (same as `npm test`) |
 | `help`, `version` | Show command help or version |

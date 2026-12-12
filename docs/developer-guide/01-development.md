@@ -1,13 +1,13 @@
 # Development environment
 
-Install Node.js 22.23.4 or newer and run `npm ci`. Use `npm run serve` for the development server on port 4000 and `npm run build` for a production build.
+Install Node.js 22.23.4 or newer and run `npm ci`. Use `npm run serve` for the development server on port 4321 and `npm run build` for a production build.
 
 ## npm scripts
 
 `package.json` defines these scripts:
 
 - `rawfeed`: runs `scripts/rawfeed.mjs`, the command line (`npm run rawfeed -- <command>`).
-- `serve`: runs the rawfeed `serve` command, the development server on port 4000 (Astro `dev`).
+- `serve`: runs the rawfeed `serve` command, the development server on port 4321 (Astro `dev`).
 - `build`: runs the rawfeed `build` command, which builds the site and then minifies it.
 - `preview`: runs `astro preview`.
 - `test`: runs `npm run build`, then `node --test`.
