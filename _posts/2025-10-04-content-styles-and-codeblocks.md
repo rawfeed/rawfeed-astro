@@ -146,7 +146,7 @@ Praesent varius interdum vehicula. Aenean risus libero, placerat at vestibulum e
 
 > Note: You must copy the embed link
 
-{% include markdown/video title="Video" url="https://www.youtube.com/embed/xHusjrb_34A?si=th-S_gaVdKqtrJjj" %}
+{% include markdown/video title="Video" url="https://youtu.be/AaCMvEXM-HQ?si=gDTd62u5rBR2r5Zf" %}
 
 # Tabs example
 

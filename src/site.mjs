@@ -5,6 +5,7 @@ import YAML from "yaml";
 import { Liquid } from "liquidjs";
 import { Marked } from "marked";
 import hljs from "highlight.js";
+import { video } from "./video.mjs";
 
 const read = (file) => fs.readFileSync(file, "utf8");
 export function files(dir) {
@@ -190,6 +191,7 @@ const engine = new Liquid({
 });
 for (const [name, filter] of Object.entries({
   tag_url: (name, lang) => tagUrl(name, lang),
+  video: (url) => video(url, data.screen.head?.head?.csp?.["frame-src"] || []),
   relative_url: relative,
   absolute_url: absolute,
   markdownify: markdown,

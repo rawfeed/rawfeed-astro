@@ -74,6 +74,7 @@ if (production()) {
       stats.connect.join(' '), disqusHosts),
     directive('frame-src', list('frame-src'),
       form.enabled && (turnstile ? 'https://challenges.cloudflare.com' : 'https://www.google.com https://recaptcha.google.com')),
+    directive("media-src 'self'", list('media-src')),
     "object-src 'none';",
     "base-uri 'self';",
     "form-action 'self';",
