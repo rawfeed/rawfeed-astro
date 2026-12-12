@@ -27,7 +27,8 @@ function initializeBlogSearch(onClose) {
     }
   }
 
-  document.getElementById("blog-search__btn-clean").addEventListener("click", () => {
+  document.getElementById("blog-search__btn-clean").addEventListener("click", (event) => {
+    event.preventDefault();
     searchInput.value = "";
     updateResults();
     searchInput.focus();

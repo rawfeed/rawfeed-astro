@@ -81,3 +81,9 @@ test('shows the description and tags of each post in the blog list', () => {
   assert.match(blog, /class="blog-list__description"[^>]*>An example post for: Code Block and Styles</);
   assert.match(blog, /class="blog-list__tags"[\s\S]*?href="\/blog\/tags\/chart\/"/);
 });
+
+test('the clear control of the search is a link to the search field', () => {
+  const blog = read('blog/index.html');
+  assert.match(blog, /<a id="blog-search__btn-clean" class="blog-search__btn-clean text-link" href="#blog-search__input">/);
+  assert.doesNotMatch(blog, /<button id="blog-search__btn-clean"/);
+});
