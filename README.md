@@ -32,18 +32,17 @@ RAWFeed Astro is a customizable static site for blogs, personal pages, and portf
 
 ## Quick start
 
-Install Node.js 22.23.4 or newer, then clone the repository and start the development server:
+Install Git, curl, npm, and Node.js 22.23.4 or newer, then run the installer from the directory where you want to create your site:
 
 ```sh
-git clone https://github.com/rawfeed/rawfeed-astro.git
+sh -c "$(curl -fsSL https://rawfeed.github.io/install/rawfeed-astro.sh)"
 cd rawfeed-astro
-npm ci
 npm run serve
 ```
 
 Open [http://localhost:4321](http://localhost:4321). Run `npm run build` to generate the production site in `dist/`, and `npm run preview` to inspect it locally.
 
-To create a separate site from this project, use `npm run rawfeed -- new my-site`, then install dependencies and run it from the new directory. Set the production URL and base path in `_config/generic/site.ts` before deploying `dist/`.
+The installer asks for a destination (default: `rawfeed-astro`) and creates a clean site without Git history, developer documentation, or tests. Pass a destination after `--` to skip the prompt. To work on RAWFeed Astro itself, clone the [development repository](https://github.com/rawfeed/rawfeed-astro) directly. Set the production URL and base path in `_config/generic/site.ts` before deploying `dist/`.
 
 ## Content and configuration
 
@@ -54,12 +53,12 @@ To create a separate site from this project, use `npm run rawfeed -- new my-site
 
 ## Documentation
 
-- [User guides and command reference](docs/README.md)
-- [Developer setup and internals](DEVELOPMENT.md)
-- [Installation](docs/user-guide/01-installation.md)
-- [Writing content](docs/user-guide/03-content.md)
-- [Configuration](docs/user-guide/04-configuration.md)
-- [Deployment](docs/user-guide/05-deployment.md)
+- [User guides and command reference](https://rawfeed.github.io/rawfeed-astro/docs/)
+- [Developer setup and internals](https://github.com/rawfeed/rawfeed-astro/blob/main/DEVELOPMENT.md)
+- [Installation](https://rawfeed.github.io/rawfeed-astro/docs/user-guide/01-installation/)
+- [Writing content](https://rawfeed.github.io/rawfeed-astro/docs/user-guide/03-content/)
+- [Configuration](https://rawfeed.github.io/rawfeed-astro/docs/user-guide/04-configuration/)
+- [Deployment](https://rawfeed.github.io/rawfeed-astro/docs/user-guide/05-deployment/)
 
 The documentation is also published at [rawfeed.github.io/rawfeed-astro/docs](https://rawfeed.github.io/rawfeed-astro/docs/).
 

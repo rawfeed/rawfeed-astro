@@ -2,36 +2,34 @@
 
 ## Requirements
 
+- Git
 - Node.js 22.23.4 or newer
 - npm
+- `curl` for the one-line installer
 - `zip` for backups
 - Claude Code, Codex, or OpenCode installed locally for AI translations
 
-## Start a site
+## Install a site
 
-Clone the repository, install dependencies, and start Astro:
+Run this command from the directory where you want the site created:
 
 ```sh
-git clone https://github.com/rawfeed/rawfeed-astro.git
+sh -c "$(curl -fsSL https://rawfeed.github.io/install/rawfeed-astro.sh)"
 cd rawfeed-astro
-npm ci
 npm run serve
 ```
 
-Use `npm run serve` to start on port 4321.
+The installer asks for a destination (default: `rawfeed-astro`), clones the project, removes Git history and development-only documentation/tests, and installs dependencies. Git, Node.js 22.23.4 or newer, and npm are required. The server runs at `http://localhost:4321`.
 
-## Create a new site
-
-Create an independent site copy with `npm run rawfeed -- new my-site`. Then install its dependencies before using it:
+Pass a destination after `--` to skip the prompt:
 
 ```sh
-npm run rawfeed -- new my-site
+sh -c "$(curl -fsSL https://rawfeed.github.io/install/rawfeed-astro.sh)" -- my-site
 cd my-site
-npm install
 npm run serve
 ```
 
-Pass `--force` to use a non-empty destination. Existing files that would be overwritten are saved in a backup directory inside the target.
+The destination must not already exist. To work on RAWFeed Astro itself, clone the [development repository](https://github.com/rawfeed/rawfeed-astro) and follow [Developer setup](../developer-guide/01-development.md).
 
 ## Build
 
