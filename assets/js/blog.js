@@ -89,7 +89,9 @@ function initializeBlogSearch(onClose) {
       link.href = item.url;
       link.textContent = item.title;
 
-      li.append(meta, link);
+      const title = document.createElement("div");
+      title.append(link);
+      li.append(meta, title);
       searchResults.appendChild(li);
     }
   }

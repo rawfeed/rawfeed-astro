@@ -1,5 +1,54 @@
 @use "../components/index";
 
+// Date and author as "label over value"; the reading time goes to the right.
+.post-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px 32px;
+  margin-bottom: 32px;
+  padding: 12px 0;
+  border-top: 1px solid var(--border-color);
+  border-bottom: 1px solid var(--border-color);
+
+  &__item {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+
+    & + & {
+      padding-left: 32px;
+      border-left: 1px solid var(--border-color);
+    }
+  }
+
+  &__label {
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-muted-color);
+  }
+
+  &__value {
+    font-weight: bold;
+    color: var(--text-color);
+  }
+}
+
+.post-footer {
+  margin-top: 40px;
+
+  .post-meta {
+    align-items: flex-start;
+    margin-bottom: 0;
+  }
+
+  &__tags {
+    flex: 1;
+    min-width: 12rem;
+  }
+}
+
 .post {
   @extend %markdown;
   margin-bottom: var(--margin-bottom);
@@ -25,41 +74,6 @@
 
     &__mark {
       color: #6a6767;
-    }
-  }
-
-  // Date and author as "label over value"; the reading time goes to the right.
-  &-meta {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    gap: 12px 32px;
-    margin-bottom: 32px;
-    padding: 12px 0;
-    border-top: 1px solid var(--border-color);
-    border-bottom: 1px solid var(--border-color);
-
-    &__item {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-
-      & + & {
-        padding-left: 32px;
-        border-left: 1px solid var(--border-color);
-      }
-    }
-
-    &__label {
-      font-size: 0.72rem;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--text-muted-color);
-    }
-
-    &__value {
-      font-weight: bold;
-      color: var(--text-color);
     }
   }
 
@@ -140,20 +154,6 @@
           row-gap: 2px;
         }
       }
-    }
-  }
-
-  &-footer {
-    margin-top: 40px;
-
-    .post-meta {
-      align-items: flex-start;
-      margin-bottom: 0;
-    }
-
-    &__tags {
-      flex: 1;
-      min-width: 12rem;
     }
   }
 

@@ -1,20 +1,32 @@
 ---
 import { localizedDate, site } from '../site.mjs';
+import { isoDate, or } from '../view.mjs';
 
 const { page } = Astro.props;
 const screen = site.rawfeed_i18n.screen[page.lang_code] || site.data.screen;
 const generic = site.rawfeed_i18n.generic[page.lang_code] || site.data.generic;
 const settings = generic.default;
-const published = page.date && new Date(page.date).toISOString();
 ---
 <div id="page" class:list={['page', { background_focus: settings.background_focus, rounding: settings.rounding }]}>
-  {(page.date || page.reading_time) && <div class="row">
-    {page.date && <time class="dt-published" datetime={published} itemprop="datePublished">{localizedDate(page.date, page.lang_code)}</time>}
+  {page.date && <div class="row">
+    <header>
+      <div class="post-meta">
+        <div class="post-meta__item">
+          <span class="post-meta__label"><Fragment set:html={or(screen.blog.blog.post.date_label, 'published on')} /></span>
+          <time class="post-meta__value dt-published" datetime={isoDate(page.date)} itemprop="datePublished">{localizedDate(page.date, page.lang_code)}</time>
+        </div>
+      </div>
+    </header>
   </div>}
   <div class="row"><div class="page-content"><slot /></div></div>
   {page.update_date && <div class="row page-modified">
-    <time class="dt-modified" datetime={published || new Date(page.update_date).toISOString()} itemprop="dateModified">
-      <strong>{screen.page.page.updated_on || 'Page updated on'}:</strong>&nbsp;{localizedDate(page.update_date, page.lang_code)}
-    </time>
+    <footer class="post-footer">
+      <div class="post-meta">
+        <div class="post-meta__item">
+          <span class="post-meta__label">{or(screen.page.page.updated_on, 'Page updated on')}</span>
+          <time class="post-meta__value dt-modified" datetime={isoDate(page.update_date)} itemprop="dateModified">{localizedDate(page.update_date, page.lang_code)}</time>
+        </div>
+      </div>
+    </footer>
   </div>}
 </div>
