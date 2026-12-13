@@ -78,7 +78,7 @@ export default {
       end_of_post: 'end of post',
       comments: {
         title: 'comments',
-        provider: 'giscus', // choose between. options: giscus | disqus.
+        provider: '', // '' disables comments. Use giscus or disqus to enable them.
         giscus: {
           repo: '', // your repository, e.g: username/repo-name
           repo_id: '', // copied from giscus.app, e.g: R_kgD...

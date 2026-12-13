@@ -48,11 +48,13 @@ test('opens kramdown {:target="_blank"} links in a new tab, in paragraphs and li
 
 test('sets the first theme from theme.default', () => {
   assert.match(read('index.html'), /data-theme-default="auto"/);
+  assert.match(read('assets/css/style.css'), /@layer theme \{/);
+  assert.match(read('assets/vendors/bootstrap-5.2.3/css/bootstrap.min.css'), /@layer vendor \{/);
 });
 
 // The dev server must run /assets/ through Astro (they have Liquid front matter) and serve pub/.
 test('registers both dev server middlewares', async () => {
-  const { default: config } = await import('../astro.config.mjs');
+  const { default: config } = await import('../../astro.config.mjs');
   const used = [];
   const stack = [];
   const after = config.vite.plugins[0].configureServer({ middlewares: { use: fn => used.push(fn), stack } });
@@ -161,4 +163,13 @@ test('publishes only the Bootstrap runtime with its license notices', () => {
     assert.doesNotMatch(read(folder + asset), /sourceMappingURL=/);
   }
   assert.ok(!fs.existsSync('dist/assets/js/pt-br/toc.js'));
+});
+
+
+test('blog indexes and donations publish a single main heading', async () => {
+  const { load } = await import('cheerio');
+  for (const file of ['blog/index.html', 'pt-br/blog/index.html', 'donate/index.html']) {
+    assert.equal(load(read(file))('main h1').length, 1, file);
+  }
+  assert.ok(load(read('donate/index.html'))('h2.donation__service__name').length > 0);
 });

@@ -9,14 +9,14 @@ import { home, toggle } from "./lib/sections.mjs";
 import { addLanguage, removeLanguage } from "./lib/languages.mjs";
 import {
   astro,
-  backup,
   stopServers,
-  clean,
   createSite,
   install,
   run,
   site,
 } from "./lib/site.mjs";
+import { backup } from "./commands/backup.mjs";
+import { clean } from "./commands/clean.mjs";
 import { doctor } from "./commands/doctor.mjs";
 import { headers } from "./commands/headers.mjs";
 import { minify } from "./commands/minify.mjs";

@@ -4,7 +4,7 @@ import { localizedDate } from "../i18n/dates.mjs";
 import { absolute, relative, slug } from "../routing/urls.mjs";
 import { escape, highlightBlock } from "./highlight.mjs";
 import { markdown } from "./markdown.mjs";
-import { video } from "../../video.mjs";
+import { video } from "./video.mjs";
 
 // Liquid is used by the content only (posts and pages with {% include markdown/... %} and
 // {% highlight %}), the scripts in src/scripts and the feeds. Pages are Astro components.

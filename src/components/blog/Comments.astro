@@ -1,20 +1,22 @@
 ---
 // Disqus or Giscus, in production builds only.
-import { relative } from '../site.mjs';
-import { or, production, view } from '../view.mjs';
+import { relative } from '../../site.mjs';
+import { or, production, view } from '../../view.mjs';
 
 const { page } = Astro.props;
 const v = view(page);
 const comments = v.blog.post.comments;
 const visible = page.comments !== false && production();
-const disqus = visible && comments.provider === 'disqus' && comments.disqus.shortname !== '';
-const giscus = visible && comments.provider === 'giscus' && comments.giscus.repo !== '' && comments.giscus.category_id !== '';
 const g = comments.giscus || {};
+const configured = value => typeof value === 'string' && Boolean(value.trim());
+const disqus = visible && comments.provider === 'disqus' && configured(comments.disqus?.shortname);
+const giscus = visible && comments.provider === 'giscus' &&
+  [g.repo, g.repo_id, g.category_id].every(configured);
 const title = or(comments.title, 'comments');
 ---
 {disqus && (
   <div class="row comments">
-    <h1 class="comments-title">[&nbsp;<Fragment set:html={title} />&nbsp;]</h1>
+    <h2 class="comments-title">[&nbsp;<Fragment set:html={title} />&nbsp;]</h2>
     <div class="comments-content">
       <div id="disqus_thread"></div>
       <script is:inline src={relative(v.jsPath + 'discus.js')}></script>
@@ -26,7 +28,7 @@ const title = or(comments.title, 'comments');
 )}
 {giscus && (
   <div id="giscus" class="row comments" data-theme-light={or(g.theme_light, 'noborder_light')} data-theme-dark={or(g.theme_dark, 'noborder_gray')}>
-    <h1 class="comments-title">[&nbsp;<Fragment set:html={title} />&nbsp;]</h1>
+    <h2 class="comments-title">[&nbsp;<Fragment set:html={title} />&nbsp;]</h2>
     <div class="row comments-content">
       <script is:inline
         src="https://giscus.app/client.js"

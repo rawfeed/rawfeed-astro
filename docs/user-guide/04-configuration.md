@@ -23,7 +23,7 @@ In `_config/generic/i18n.ts`, `language.default` sets the language used by files
 
 `theme.default` in `_config/generic/theme.ts` sets the theme for visitors who have not chosen one with the theme button: `auto` (the default) follows the visitor's system preference, `light` or `dark` always starts with that theme. A visitor's choice is kept in their browser and wins over this setting.
 
-In `_config/generic/theme.ts`, `colors.accent.light` and `colors.accent.dark` set the accent color of each theme (hex values): links, buttons, the focus outline and the card hover. Fonts, width, rounding and the separator are in `default`, in the same file.
+In `_config/generic/theme.ts`, `colors.accent.light` and `colors.accent.dark` set the accent color of each theme (hex values): links, buttons, the focus outline and the card hover. Set optional hex colors for `background`, `text`, `muted`, and `border` under `colors.palette.light` or `colors.palette.dark`. Each omitted value uses the bundled theme color. Fonts, width, rounding and the separator are in `default`, in the same file.
 
 In `_config/screen/blog.ts`, `blog.list.description` and `blog.list.tags` show each post's `description` and tags below its title in the post lists: the blog, the tag pages, the archive and the categories. Set either to `false` to hide it.
 
@@ -33,7 +33,7 @@ Navigation is in `_config/screen/navbar.ts`. Sass is in `src/styles/`, and brows
 
 In `_config/screen/blog.ts`, use `blog.search.loading`, `blog.search.load_error` and `blog.search.retry` to customize the loading message, error message and retry button. The index loads when search opens. Retrying keeps the current query. Use `blog.search.no_results` for a successful search with no matches.
 
-Configure comments in `_config/screen/blog.ts` and cookie consent in `_config/screen/footer.ts`. Contact form, CAPTCHA, analytics and CSP are in `services` in `_config/integrations.ts`: `services.captcha`, `services.google`, `services.plausible`, `services.umami`, `services.goatcounter` and `services.csp`. Fill in the credentials for any integration before publishing. `npm run rawfeed -- doctor` reports incomplete settings.
+Comments are disabled by default. To enable them, set `blog.post.comments.provider` in `_config/screen/blog.ts` to `giscus` or `disqus` and fill in the fields for that provider. For Giscus, set `repo`, `repo_id`, and `category_id`. Configure cookie consent in `_config/screen/footer.ts`. Contact form, CAPTCHA, analytics and CSP are in `services` in `_config/integrations.ts`: `services.captcha`, `services.google`, `services.plausible`, `services.umami`, `services.goatcounter` and `services.csp`. Fill in the credentials for any integration before publishing. `npm run rawfeed -- doctor` reports incomplete settings.
 
 The Markdown alerts and heading anchors are in `_config/generic/markdown.ts`.
 

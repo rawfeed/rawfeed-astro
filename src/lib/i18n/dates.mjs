@@ -1,7 +1,6 @@
-import { read } from "../content/files.mjs";
+import dateLocales from "./datelang.json" with { type: "json" };
 import { defaultLang } from "./languages.mjs";
 
-const dateLocales = JSON.parse(read("assets/json/datelang.json"));
 export function localizedDate(value, locale = defaultLang, format) {
   if (!value) return "[datelang: no date]";
   const date = new Date(value);

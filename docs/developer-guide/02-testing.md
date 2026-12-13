@@ -1,6 +1,6 @@
 # Testing and documentation
 
-Run `npm test` to build the site and test the generated pages and command workflows. `tests/build.test.mjs` checks the built site, and `tests/commands.test.mjs` runs the commands. The command tests create a temporary site so sample content in the repository stays unchanged.
+Run `npm test` to build the site and test the generated pages and command workflows. `tests/integration/build.test.mjs` checks the built site, and `tests/integration/commands.test.mjs` runs the commands. The command tests create a temporary site so sample content in the repository stays unchanged.
 
 When changing the renderer, check a regular page, a blog post, a tag page, a localized route, and a configured base path. Check that internal links resolve and that integrations remain controlled by their YAML settings.
 

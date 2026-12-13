@@ -44,6 +44,25 @@ test('browser regressions', async t => {
     assert.equal(await page.locator('.tab-btn.active').count(), 3);
   });
 
+  await t.test('tabs expose their panels and keep one tab in the tab order', async () => {
+    await page.goto('/contact/');
+    const group = page.getByRole('tablist').first();
+    const tabs = group.getByRole('tab');
+    const first = tabs.first();
+    const last = tabs.last();
+    await first.focus();
+    await page.keyboard.press('ArrowLeft');
+    assert.equal(await last.getAttribute('aria-selected'), 'true');
+    assert.equal(await first.getAttribute('tabindex'), '-1');
+    const panel = page.getByRole('tabpanel').first();
+    assert.equal(await panel.getAttribute('id'), await last.getAttribute('aria-controls'));
+    assert.equal(await page.evaluate(() => document.activeElement.id), await last.getAttribute('id'));
+    await page.keyboard.press('Home');
+    assert.equal(await first.getAttribute('aria-selected'), 'true');
+    await page.keyboard.press('Tab');
+    assert.equal(await page.evaluate(() => document.activeElement.id), await first.getAttribute('aria-controls'));
+  });
+
   await t.test('retry preserves the search query and Escape restores focus', async () => {
     await page.route('**/blog_search.json', route => route.fulfill({ status: 503 }), { times: 1 });
     await page.goto('/blog/?search=open');
@@ -69,6 +88,7 @@ test('browser regressions', async t => {
     ]);
     await page.goto('/blog/tags/');
     const tags = await metadata();
+    assert.equal(await page.locator("main h1").count(), 1);
     await page.goto('/blog/');
     const blog = await metadata();
     await page.evaluate(() => { window.sameDocument = true; });
@@ -79,6 +99,7 @@ test('browser regressions', async t => {
     await page.waitForSelector('#weblog-content[data-view="blog/index"]');
     assert.deepEqual(await metadata(), blog);
     assert.ok(await page.evaluate(() => window.sameDocument));
+    assert.equal(await page.locator(".list-header h1").count(), 1);
   });
 
   await t.test('search initializes when entering the blog from tags', async () => {

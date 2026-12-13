@@ -1,10 +1,10 @@
 ---
-import Footer from '../components/Footer.astro';
-import Head from '../components/Head.astro';
-import Navbar from '../components/Navbar.astro';
-import SearchPanel from '../components/SearchPanel.astro';
-import SocialIcons from '../components/SocialIcons.astro';
-import Subnav from '../components/Subnav.astro';
+import Footer from '../components/common/Footer.astro';
+import Head from '../components/common/Head.astro';
+import Navbar from '../components/navigation/Navbar.astro';
+import SearchPanel from '../components/blog/SearchPanel.astro';
+import SocialIcons from '../components/social/SocialIcons.astro';
+import Subnav from '../components/navigation/Subnav.astro';
 import { markdown, relative, site } from '../site.mjs';
 
 const { page } = Astro.props;
@@ -50,7 +50,7 @@ const bodyStyle = {
         {isWeblog ? <>
           <div class="weblog-navigation">
             <div class="list-header">
-              <h2>/{title}</h2>
+              {page.layout === 'blog/index' ? <h1>/{title}</h1> : <div>/{title}</div>}
               {weblog?.description && <Fragment set:html={markdown(weblog.description)} />}
             </div>
             <Subnav page={page} />

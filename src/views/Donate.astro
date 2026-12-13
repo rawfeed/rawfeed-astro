@@ -36,7 +36,7 @@ const services = (donate.services || []).map(service => {
 
             <!-- INFO -->
             <div class="col-md-7 col-12">
-              <h1 class="mb-2 text-capitalize donation__service__name" set:html={service.name} />
+              <h2 class="mb-2 text-capitalize donation__service__name" set:html={service.name} />
               <p class="mb-4 donation__service__description" set:html={markdown(service.description)} />
               {!service.copyable && (
                 <div class="row">

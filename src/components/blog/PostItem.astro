@@ -1,8 +1,8 @@
 ---
 // One post of a list: the blog, a tag page, the archive and the categories.
 // _config/screen/blog.ts -> blog.list sets what is shown below the title.
-import { localizedDate, relative, slug, tagUrl } from '../site.mjs';
-import { compare, isoDate, or, view } from '../view.mjs';
+import { localizedDate, relative, slug, tagUrl } from '../../site.mjs';
+import { compare, isoDate, or, view } from '../../view.mjs';
 
 const { page, post, itemClass, linkClass = 'blog-list__link' } = Astro.props;
 const v = view(page);

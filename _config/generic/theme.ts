@@ -7,7 +7,13 @@ export const themeConfig: ThemeConfig = {
   // with the button is kept in the visitor's browser and wins over this setting.
   theme: { default: 'auto' },
   // Accent color: links, buttons, the focus outline and the card hover. One hex value per theme.
-  colors: { accent: { light: '#9D272A', dark: '#F2A99D' } },
+  colors: {
+    accent: { light: '#9D272A', dark: '#F2A99D' },
+    palette: {
+      light: {}, // Optional hex values for background, text, muted, and border.
+      dark: {},
+    },
+  },
   default: {
     // Some compatible separators: ⨟∫⦁;⬨⬖︙︰𐄛🢝
     separator: '⨟',

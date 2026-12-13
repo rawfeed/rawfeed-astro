@@ -1,5 +1,4 @@
 import fs from 'node:fs';
-import matter from 'gray-matter';
 import * as sass from 'sass';
 import { captcha } from '../../integrations.mjs';
 import { files, liquid, preparePosts, site } from '../../site.mjs';
@@ -31,6 +30,7 @@ const templates = {
 
 // Publish the Bootstrap files used by the theme. The complete distribution
 // remains accessible during development for custom layouts and source maps.
+const searchTemplate = 'src/templates/assets/blog_search.json';
 const bootstrap = 'assets/vendors/bootstrap-5.2.3/';
 const bootstrapRuntime = new Set(['css/bootstrap.min.css', 'js/bootstrap.bundle.min.js']);
 
@@ -49,8 +49,9 @@ export function getStaticPaths() {
     if (source.endsWith('.scss')) continue;
     if (!import.meta.env.DEV && source.startsWith(bootstrap) &&
         !bootstrapRuntime.has(source.slice(bootstrap.length))) continue;
-    add(source.slice(7), source, source === 'assets/json/blog_search.json');
+    add(source.slice(7), source);
   }
+  add('json/blog_search.json', searchTemplate, true);
   for (const [name, source] of Object.entries(scripts)) add('js/' + name, 'src/scripts/' + source);
   for (const [name, source] of Object.entries(templates)) add('js/' + name, 'src/scripts/' + source, true);
   return [...paths, { params: { file: 'css/style.css' }, props: {} }];
@@ -63,10 +64,18 @@ const types = {
 export async function GET({ params: { file }, props: { source, localized, lang } }) {
   const headers = { 'Content-Type': types[file.split('.').pop()] || 'application/octet-stream' };
   if (file === 'css/style.css') {
-    const source = matter(fs.readFileSync('assets/css/style.scss', 'utf8')).content;
-    return new Response(sass.compileString(source, { loadPaths: [site.sass?.sass_dir || 'src/styles'], style: site.sass?.style === 'expanded' ? 'expanded' : 'compressed' }).css, { headers });
+    const source = fs.readFileSync('src/styles/entry.scss', 'utf8');
+    const css = sass.compileString(source, { charset: false, loadPaths: [site.sass?.sass_dir || 'src/styles'], style: site.sass?.style === 'expanded' ? 'expanded' : 'compressed' }).css;
+    return new Response('@layer vendor, theme;\n@layer theme {\n' + css + '\n}', { headers });
   }
   const bytes = fs.readFileSync(source);
+  if (source === bootstrap + 'css/bootstrap.min.css') {
+    const css = bytes.toString().replace(/^@charset "UTF-8";/, '');
+    const sourceMap = css.match(/\s*\/\*# sourceMappingURL=[^*]+\*\/\s*$/)?.[0] || '';
+    const body = sourceMap ? css.slice(0, -sourceMap.length) : css;
+    const debug = import.meta.env.DEV ? sourceMap : '';
+    return new Response('@layer vendor, theme;\n@layer vendor {\n' + body + '\n}' + debug, { headers });
+  }
   if (!import.meta.env.DEV && (source.startsWith(bootstrap) ||
       source === 'assets/vendors/chartjs-4.6.3/chart.umd.js')) {
     const css = source.endsWith('.css');
@@ -74,7 +83,7 @@ export async function GET({ params: { file }, props: { source, localized, lang }
     return new Response(bytes.toString().replace(sourceMapComment, ''), { headers });
   }
   if (!localized) return new Response(bytes, { headers });
-  if (source === "assets/json/blog_search.json") await preparePosts();
+  if (source === searchTemplate) await preparePosts();
   const template = bytes.toString().replace(/^---[ \t]*\r?\n[\s\S]*?^---[ \t]*(?:\r?\n|$)/m, (header, offset) => offset === 0 ? '' : header);
   // The contact script needs the captcha settings of its language.
   const form = captcha((site.rawfeed_i18n.screen[lang] || site.data.screen).head.head);

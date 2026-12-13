@@ -1,11 +1,13 @@
 import fs from "node:fs";
 import path from "node:path";
-import matter from "gray-matter";
 import { language, siteConfig, state } from "../_config/index.ts";
 import { data, sass } from "./lib/config/load.mjs";
-import { files, read } from "./lib/content/files.mjs";
+import { files } from "./lib/content/files.mjs";
+import { pages } from "./lib/content/pages.mjs";
+import { posts, pixels, postsEnabled } from "./lib/content/collections.mjs";
 import { load } from "./lib/content/load.mjs";
 import { codes, defaultLang, languages, prefix } from "./lib/i18n/languages.mjs";
+import { paths } from "./lib/routing/paths.mjs";
 import { base, relative, absolute, slug } from "./lib/routing/urls.mjs";
 import { escape } from "./lib/rendering/highlight.mjs";
 import { markdown } from "./lib/rendering/markdown.mjs";
@@ -43,38 +45,6 @@ function merge(base, overrides) {
 }
 const screenOverride = (code) =>
   code === defaultLang ? {} : data.screen?.[code];
-const sectionFiles = {
-  home: "index.md",
-  blog: "blog/index.md",
-  tags: "blog/tags/index.md",
-  pixels: "pixels/index.md",
-  archive: "_pages/archive.md",
-};
-function sectionPath(code, key, fallback) {
-  const file = sectionFiles[key];
-  const local = path.join("_pages", code, file.replace(/^_pages\//, ""));
-  const selected = code !== defaultLang && fs.existsSync(local) ? local : file;
-  const url = fs.existsSync(selected)
-    ? matter(read(selected)).data.permalink || fallback
-    : fallback;
-  return prefix(code) && url.startsWith(prefix(code) + "/")
-    ? url
-    : prefix(code) + url;
-}
-const paths = Object.fromEntries(
-  codes.map((code) => [
-    code,
-    Object.fromEntries(
-      Object.entries({
-        home: "/",
-        blog: "/blog/",
-        tags: "/blog/tags/",
-        pixels: "/pixels/",
-        archive: "/archive/",
-      }).map(([key, value]) => [key, sectionPath(code, key, value)]),
-    ),
-  ]),
-);
 const groups = (items) =>
   Object.fromEntries(
     [...new Set(items.flatMap((item) => item.tags || []))].map((tag) => [
@@ -83,46 +53,6 @@ const groups = (items) =>
     ]),
   );
 
-const postsEnabled = state.blog.published !== false;
-const pixelsEnabled =
-  siteConfig.pixels.output !== false && state.pixels.published !== false;
-const loadDirectory = (dir, type) =>
-  files(dir)
-    .filter((file) => /\.(md|markdown|html)$/.test(file))
-    .map((file) => load(file, type))
-    .filter(
-      (page) => page.published !== false && codes.includes(page.lang_code),
-    );
-const newest = (a, b) => new Date(b.date) - new Date(a.date);
-const posts = postsEnabled
-  ? [
-      ...loadDirectory("_posts", "posts"),
-      ...(import.meta.env?.DEV ? loadDirectory("_drafts", "posts") : []),
-    ].sort(newest)
-  : [];
-const pixels = pixelsEnabled
-  ? loadDirectory("_pixels", "pixels").sort(newest)
-  : [];
-const roots = [
-  "index.md",
-  "blog/index.md",
-  "blog/tags/index.md",
-  "pixels/index.md",
-];
-const pages = [
-  ...roots.map((file) => load(file)),
-  ...loadDirectory("_pages"),
-].filter((page) => page.published !== false &&
-  (postsEnabled || !["blog/index", "blog/tags", "blog/archive"].includes(page.layout)) &&
-  (pixelsEnabled || page.layout !== "pixels/index"));
-for (const code of codes.filter((code) => code !== defaultLang)) {
-  for (const page of pages.filter(item=>item.lang_code===defaultLang && (roots.includes(item.path) || item.i18n===true))) {
-    const localFile = path.join('_pages',code,page.path.replace(/^_pages\//,''));
-    if (!fs.existsSync(localFile) && !pages.some(item=>item.url===prefix(code)+page.url)) {
-      pages.push({ ...page, url: prefix(code) + page.url, lang_code: code });
-    }
-  }
-}
 const categories = Object.fromEntries(
   [...new Set(posts.flatMap((post) => post.categories))].map((name) => [
     name,

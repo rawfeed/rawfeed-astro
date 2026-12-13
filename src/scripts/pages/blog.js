@@ -74,6 +74,9 @@ document.addEventListener("DOMContentLoaded", () => {
       panel.dataset.view = next.dataset.view;
       document.body.dataset.layout = next.dataset.view;
       updatePageMetadata(page);
+      const heading = submenu.parentElement.querySelector('.list-header > :first-child');
+      const nextHeading = page.querySelector('.weblog-navigation .list-header > :first-child');
+      if (heading && nextHeading) heading.replaceWith(nextHeading);
       document.querySelectorAll(".lang-switch a[hreflang]").forEach((link) => {
         const nextLink = Array.from(page.querySelectorAll(".lang-switch a[hreflang]"))
           .find((item) => item.hreflang === link.hreflang);

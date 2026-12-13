@@ -1,5 +1,6 @@
 document.addEventListener("DOMContentLoaded", () => {
   var starts = Array.from(document.querySelectorAll('.tabs-start'));
+  let nextGroup = 0;
   starts.forEach(function (start) {
     var end = start.nextSibling;
     while (end && !(end.nodeType === 1 && end.classList && end.classList.contains('tabs-end'))) {
@@ -40,30 +41,68 @@ document.addEventListener("DOMContentLoaded", () => {
     var panels = document.createElement('div');
     panels.className = 'tabs-panels';
 
-    tabs.forEach(function (tab, i) {
-      var btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'tab-btn' + (i === 0 ? ' active' : '');
-      btn.setAttribute('data-idx', i);
-      btn.textContent = tab.title;
-      btn.addEventListener('click', function () {
-        var idx = +this.getAttribute('data-idx');
-        wrap.querySelectorAll('.tab-btn').forEach(function (b) {
-          b.classList.toggle('active', +b.getAttribute('data-idx') === idx);
-        });
-        wrap.querySelectorAll('.tab-panel').forEach(function (p, pi) {
-          p.classList.toggle('active', pi === idx);
-        });
-      });
-      nav.appendChild(btn);
+    nav.setAttribute('role', 'tablist');
+    const buttons = [];
+    const tabPanels = [];
+    let groupId;
+    do {
+      groupId = 'rawfeed-tabs-' + ++nextGroup;
+    } while (tabs.some((_, index) =>
+      document.getElementById(groupId + '-tab-' + index) ||
+      document.getElementById(groupId + '-panel-' + index)
+    ));
 
-      var panel = document.createElement('div');
-      panel.className = 'tab-panel' + (i === 0 ? ' active' : '');
-      tab.nodes.forEach(function (n) {
-        panel.appendChild(n);
+    function select(index, focus = false) {
+      buttons.forEach((button, i) => {
+        const selected = i === index;
+        button.setAttribute('aria-selected', String(selected));
+        button.tabIndex = selected ? 0 : -1;
+        button.classList.toggle('active', selected);
+        tabPanels[i].hidden = !selected;
+        tabPanels[i].classList.toggle('active', selected);
       });
+      if (focus) buttons[index].focus();
+    }
+
+    tabs.forEach((tab, index) => {
+      const button = document.createElement('button');
+      const panel = document.createElement('div');
+      button.id = groupId + '-tab-' + index;
+      panel.id = groupId + '-panel-' + index;
+      button.type = 'button';
+      button.className = 'tab-btn';
+      button.textContent = tab.title;
+      button.setAttribute('role', 'tab');
+      button.setAttribute('aria-controls', panel.id);
+      button.addEventListener('click', () => select(index));
+
+      panel.className = 'tab-panel';
+      panel.tabIndex = 0;
+      panel.setAttribute('role', 'tabpanel');
+      panel.setAttribute('aria-labelledby', button.id);
+      panel.append(...tab.nodes);
+      nav.appendChild(button);
       panels.appendChild(panel);
+      buttons.push(button);
+      tabPanels.push(panel);
     });
+
+    nav.addEventListener('keydown', event => {
+      const index = buttons.indexOf(event.target);
+      if (index === -1 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      const rtl = getComputedStyle(nav).direction === 'rtl';
+      let next;
+      switch (event.key) {
+        case 'ArrowRight': next = index + (rtl ? -1 : 1); break;
+        case 'ArrowLeft': next = index + (rtl ? 1 : -1); break;
+        case 'Home': next = 0; break;
+        case 'End': next = buttons.length - 1; break;
+        default: return;
+      }
+      event.preventDefault();
+      select((next + buttons.length) % buttons.length, true);
+    });
+    select(0);
 
     wrap.appendChild(nav);
     wrap.appendChild(panels);

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { video } from '../src/video.mjs';
+import { video } from '../../src/lib/rendering/video.mjs';
 
 const src = (url, hosts) => video(url, hosts).src;
 

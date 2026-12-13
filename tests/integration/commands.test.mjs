@@ -321,10 +321,18 @@ test("reads url, base and the sections from _config/", (t) => {
       .replace("  url: '',", "  url: 'https://example.com',")
       .replace("  base: '',", "  base: '/sub',"),
   );
+  const theme = "_config/generic/theme.ts";
+  fs.writeFileSync(path.join(root, theme), file(theme)
+    .replace("light: {},", "light: { background: '#123456', text: '#eeeeee' },")
+    .replace("dark: {},", "dark: { background: '#234567', border: 'invalid' },"));
   run(["pixels:disable"]);
   run(["build"]);
   assert.match(file("dist/sitemap.xml"), /https:\/\/example\.com\/sub\/blog\//);
   assert.doesNotMatch(file("dist/sitemap.xml"), /\/pixels\//);
+  assert.match(file("dist/robots.txt"), /^Sitemap: https:\/\/example\.com\/sub\/sitemap\.xml$/m);
+  assert.match(file("dist/index.html"), /--bg-color:#123456;--text-color:#eeeeee/);
+  assert.match(file("dist/index.html"), /--bg-color:#234567/);
+  assert.doesNotMatch(file("dist/index.html"), /--border-color:invalid/);
   assert.match(file("dist/index.html"), /href="\/sub\/blog\//);
   // Exit 1: the licenses page links to /pixels/, which is disabled here.
   assert.match(run(["doctor"], { status: 1 }), /url is https:\/\/example\.com[\s\S]*base is \/sub/);

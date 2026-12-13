@@ -1,21 +1,15 @@
 ---
-import { fab } from '@fortawesome/free-brands-svg-icons';
-import { fas } from '@fortawesome/free-solid-svg-icons';
+import { findSocialIcon } from '../../lib/config/social-icons.mjs';
 
 const { socials, position } = Astro.props;
 const configured = socials?.icons?.position;
 const selected = ['navbar', 'footer', 'home'].includes(configured) ? configured : 'navbar';
-const catalogs = { 'fa-brands': fab, 'fa-solid': fas };
 const links = [];
 
 if (socials?.enable && socials.icons?.enable && selected === position) {
   for (const item of socials.links || []) {
-    if (!item.icon?.trim()) continue;
-    const [family, name, ...extra] = item.icon.trim().split(/\s+/);
-    const icon = !extra.length && /^fa-[a-z0-9-]+$/.test(name) &&
-      Object.hasOwn(catalogs, family) &&
-      Object.values(catalogs[family]).find(definition => 'fa-' + definition.iconName === name ||
-        definition.icon[2].includes(name.slice(3)));
+    if (!item.icon || (typeof item.icon === 'string' && !item.icon.trim())) continue;
+    const icon = findSocialIcon(item.icon);
     if (!icon) {
       console.warn(`Unknown social icon "${item.icon}" for "${item.title}"`);
       continue;

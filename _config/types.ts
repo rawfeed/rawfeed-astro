@@ -41,7 +41,15 @@ export interface LanguageConfig {
 
 export interface ThemeConfig {
   theme: { default: 'auto' | 'light' | 'dark' };
-  colors: { accent: { light: string; dark: string } };
+  colors: {
+    accent: { light: string; dark: string };
+    palette?: Partial<Record<'light' | 'dark', {
+      background?: string;
+      text?: string;
+      muted?: string;
+      border?: string;
+    }>>;
+  };
   default: {
     separator: string;
     width: number;

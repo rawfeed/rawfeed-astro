@@ -1,7 +1,7 @@
 ---
-import { absolute, relative, site } from '../site.mjs';
-import { analytics, captcha } from '../integrations.mjs';
-import { isoDate, or, production, stripHtml, truncate, view } from '../view.mjs';
+import { absolute, relative, site } from '../../site.mjs';
+import { analytics, captcha } from '../../integrations.mjs';
+import { isoDate, or, production, stripHtml, truncate, view } from '../../view.mjs';
 
 const { page } = Astro.props;
 const v = view(page);
@@ -88,15 +88,25 @@ if (production()) {
 const fontSlug = String(settings.font?.style ?? '').split(',')[0].replaceAll("'", '').replaceAll('"', '')
   .trim().toLowerCase().replaceAll(' ', '-');
 const bundledFont = ['ubuntu', 'inconsolata', 'jetbrains-mono', 'roboto-mono', 'open-sans', 'suse-mono'].includes(fontSlug);
-// _config/generic/theme.ts -> colors.accent: overrides --primary-color of each theme. Without a
-// valid value, the theme files of src/styles/theme keep their own color.
-const hexColor = value => /^#[0-9a-f]{3,8}$/i.test(String(value ?? '').trim()) ? String(value).trim() : null;
-const accentLight = hexColor(generic.layout?.colors?.accent?.light);
-const accentDark = hexColor(generic.layout?.colors?.accent?.dark);
-const accentStyle = accentLight || accentDark
-  ? (accentLight ? `:root[data-theme="light"]{--primary-color:${accentLight}}` : '') +
-    (accentDark ? `:root[data-theme="dark"]{--primary-color:${accentDark}}` : '')
-  : '';
+// Validate CSS values before interpolating settings into the style element.
+const hexColor = value => /^#(?:[0-9a-f]{3}|[0-9a-f]{4}|[0-9a-f]{6}|[0-9a-f]{8})$/i
+  .test(String(value ?? '').trim()) ? String(value).trim() : null;
+const colors = generic.layout?.colors;
+const themeOverrides = ['light', 'dark'].map(mode => {
+  const palette = colors?.palette?.[mode];
+  const variables = {
+    'primary-color': colors?.accent?.[mode],
+    'bg-color': palette?.background,
+    'text-color': palette?.text,
+    'text-muted-color': palette?.muted,
+    'border-color': palette?.border,
+  };
+  const declarations = Object.entries(variables).flatMap(([key, value]) => {
+    const color = hexColor(value);
+    return color ? [`--${key}:${color}`] : [];
+  });
+  return declarations.length ? `:root[data-theme="${mode}"]{${declarations.join(';')}}` : '';
+}).join('');
 const customCss = site.static_files.some(file => file.path === '/assets/css/custom.css');
 const jsonFeed = generic.feeds?.json === true &&
   relative(generic.feeds.languages === true && v.multilang ? `/feed/${v.lang}.json` : '/feed.json');
@@ -164,7 +174,7 @@ const analyticsJson = JSON.stringify(stats.items);
   <script is:inline src={relative('/assets/js/theme_load.js')}></script>
 
   <link rel="stylesheet" href={relative('/assets/css/style.css')}>
-  {accentStyle && <style set:html={accentStyle} />}
+  {themeOverrides && <style set:html={themeOverrides} />}
   {customCss && <link rel="stylesheet" href={relative('/assets/css/custom.css')}>}
 
   <link rel="alternate" type="application/atom+xml" title={siteTitle} href={v.feedUrl}>
