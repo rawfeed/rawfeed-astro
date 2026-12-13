@@ -1,11 +1,11 @@
 ---
 layout: blog/post
 title: "Welcome to Astro!"
-description: "Welcome page"
-author: "William Canin"
+description: "Welcome to the Rawfeed Astro sample page"
+author: "William C. Canin"
 date: 2026-12-12 13:45:34 -0300
 update_date: 2026-12-12 13:48:11 -0300
-comments: true
+comments: false
 tags: [welcome,astro,example]
 toc:
   enable: true
@@ -16,7 +16,7 @@ You’ll find this post in the `_posts` directory. Edit it and save the file: th
 To start the local development server on port 4321, run:
 
 ```bash
-npm run dev
+npm run serve
 ```
 
 Posts are Markdown files (`.md`) stored in the `_posts` directory. Each file starts with a frontmatter written in YAML, which defines metadata such as its layout, title, description, and publication date. Files in `_drafts` are shown only while you are developing.
@@ -26,23 +26,29 @@ For example:
 ```yaml
 ---
 layout: blog/post
-title: "My First Post"
-description: "An example blog post using rawfeed-astro."
-date: 2026-12-12 10:00:00 -0300
-tags: [example]
+title: Merry Christmas!
+date: 2026-25-12 00:00:45 -0300
+description: May the spirit of Christmas enter your life.
+author: null
+comments: false
+toc:
+  enable: true
+update_date: null
+categories: [christmas]
+tags: [party, celebration]
 ---
 ```
 
 rawfeed-astro highlights code snippets. You can write code blocks directly in Markdown using backticks:
 
-```javascript
+{% highlight javascript linenos %}
 function printHi(name) {
   console.log(`Hi, ${name}`);
 }
 
-printHi("Tom");
-// prints 'Hi, Tom' to the console.
-```
+printHi("Rawfeed");
+// prints 'Hi, Rawfeed' to the console.
+{% endhighlight %}
 
 rawfeed-astro is built with Astro, which generates a static site: fast and flexible websites with no server to maintain.
 

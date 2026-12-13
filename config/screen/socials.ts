@@ -20,12 +20,12 @@ export default {
     },
     links: [
       {
-        title: 'github',
-        url: 'https://github.com/rawfeed/rawfeed-jekyll',
+        title: 'Rawfeed Astro GitHub',
+        url: 'https://github.com/rawfeed/rawfeed-astro/',
       },
       {
-        title: 'rubygems',
-        url: 'https://rubygems.org/gems/rawfeed',
+        title: 'Rawfeed Astro Issues',
+        url: 'https://github.com/rawfeed/rawfeed-astro/issues/',
       },
     ],
   },
