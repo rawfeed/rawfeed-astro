@@ -32,6 +32,19 @@ Unknown options and extra arguments are errors, except for `serve`, `build`, and
 
 `doctor` checks `url` and `base` in `_config/generic/site.ts`, `robots.txt`, the sitemap, internal links, the contact form, comments, and analytics. It warns when a `_config.yml` is still present, because that file is no longer read. Internal links are checked in `dist/`, so run `build` first. It exits with status 1 when it finds errors.
 
+### Check the production output
+
+Build the site and run `npm run rawfeed -- doctor --all` to check the generated `dist/` along with the existing deployment settings and internal links. The optional checks also work individually.
+
+| Option | Checks |
+| --- | --- |
+| `--html` | Duplicate IDs and missing image `alt` attributes |
+| `--assets` | Missing local source maps referenced by CSS or JavaScript |
+| `--seo` | Canonical URLs on indexable pages that declare robots metadata |
+
+HTML findings fail the command. Source map and canonical findings are warnings. The command reports existing deployment configuration warnings as usual.
+
+
 ### Headers
 
 `headers` writes one file per host into `headers/<target>/`:

@@ -115,3 +115,50 @@ test('draws the accent color of each theme from layout.colors', () => {
   const html = read('index.html');
   assert.match(html, /<style>:root\[data-theme="light"\]\{--primary-color:#9D272A\}:root\[data-theme="dark"\]\{--primary-color:#F2A99D\}<\/style>/);
 });
+
+test('generated HTML has unique IDs and home titles have no dangling separator', async () => {
+  const { load } = await import('cheerio');
+  for (const file of fs.readdirSync('dist', { recursive: true }).filter(name => name.endsWith('.html'))) {
+    const $ = load(read(file));
+    const ids = new Set();
+    for (const element of $('[id]')) {
+      const id = $(element).attr('id');
+      assert.ok(!ids.has(id), file + ' duplicates #' + id);
+      ids.add(id);
+    }
+    if (file === 'index.html' || file === 'pt-br/index.html') {
+      assert.ok($('title').text().trim());
+      assert.doesNotMatch($('title').text(), /\|\s*$/);
+    }
+  }
+});
+
+test('loads browser scripts by feature and localizes only Liquid templates', () => {
+  const scripts = file => [...read(file).matchAll(/<script[^>]+src="\/assets\/js\/([^"]+)"/g)]
+    .map(match => match[1]).filter(name => !['default.js', 'no_inframe.js', 'theme_load.js'].includes(name)).sort();
+  assert.deepEqual(scripts('index.html'), ['home.js']);
+  assert.deepEqual(scripts('contact/index.html'), ['tabs.js']);
+  assert.deepEqual(scripts('donate/index.html'), ['donate.js']);
+  assert.deepEqual(scripts('pixels/index.html'), []);
+  assert.deepEqual(scripts('blog/tags/index.html'), ['blog.js', 'search.js']);
+  assert.deepEqual(scripts('pt-br/blog/index.html'), ['blog.js', 'pt-br/search.js']);
+  assert.deepEqual(scripts('resume/index.html'), ['resume.js']);
+  assert.deepEqual(scripts('any-page/index.html'), ['chart-loader.js', 'charts.js', 'details.js', 'tabs.js', 'toc.js']);
+  assert.match(read('assets/js/pt-br/search.js'), /json\/pt-br\/blog_search\.json/);
+  assert.ok(!fs.existsSync('dist/assets/js/pt-br/default.js'));
+});
+
+test('publishes only the Bootstrap runtime with its license notices', () => {
+  const folder = 'assets/vendors/bootstrap-5.2.3/';
+  const runtime = ['css/bootstrap.min.css', 'js/bootstrap.bundle.min.js'];
+  const published = fs.readdirSync('dist/' + folder, { recursive: true, withFileTypes: true })
+    .filter(entry => entry.isFile())
+    .map(entry => entry.parentPath.slice(('dist/' + folder).length) + '/' + entry.name)
+    .sort();
+  assert.deepEqual(published, runtime);
+  for (const asset of runtime) {
+    assert.match(read(folder + asset), /Licensed under MIT/);
+    assert.doesNotMatch(read(folder + asset), /sourceMappingURL=/);
+  }
+  assert.ok(!fs.existsSync('dist/assets/js/pt-br/toc.js'));
+});

@@ -29,9 +29,11 @@ In `_config/screen/blog.ts`, `blog.list.description` and `blog.list.tags` show e
 
 The tags page and the categories page (`_pages/categories.md`) list each term with its number of posts; each term has a page of its own with its posts, such as `/blog/categories/<name>/`. The archive page (`_pages/archive.md`) lists the years on top and the posts of each year below.
 
-Navigation is in `_config/screen/navbar.ts`. Sass is in `src/styles/`, and browser behavior is in `assets/js/`.
+Navigation is in `_config/screen/navbar.ts`. Sass is in `src/styles/`, and browser behavior is in `src/scripts/`.
 
-Configure search and comments in `_config/screen/blog.ts`, and cookie consent in `_config/screen/footer.ts`. Contact form, CAPTCHA, analytics and CSP are in `services` in `_config/integrations.ts`: `services.captcha`, `services.google`, `services.plausible`, `services.umami`, `services.goatcounter` and `services.csp`. Fill in the credentials for any integration before publishing. `npm run rawfeed -- doctor` reports incomplete settings.
+In `_config/screen/blog.ts`, use `blog.search.loading`, `blog.search.load_error` and `blog.search.retry` to customize the loading message, error message and retry button. The index loads when search opens. Retrying keeps the current query. Use `blog.search.no_results` for a successful search with no matches.
+
+Configure comments in `_config/screen/blog.ts` and cookie consent in `_config/screen/footer.ts`. Contact form, CAPTCHA, analytics and CSP are in `services` in `_config/integrations.ts`: `services.captcha`, `services.google`, `services.plausible`, `services.umami`, `services.goatcounter` and `services.csp`. Fill in the credentials for any integration before publishing. `npm run rawfeed -- doctor` reports incomplete settings.
 
 The Markdown alerts and heading anchors are in `_config/generic/markdown.ts`.
 

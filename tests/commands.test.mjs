@@ -405,3 +405,17 @@ test("stops the Astro servers of the project, and says so when there are none", 
   const { run } = site(t);
   assert.match(run(["astro", "stop"]), /No Astro server is running in this project/);
 });
+
+test("doctor reports optional checks against a built site", (t) => {
+  const { root, run } = site(t);
+  fs.mkdirSync(path.join(root, "dist"));
+  fs.writeFileSync(path.join(root, "dist/index.html"),
+    '<meta name="robots" content="index"><div id="same"></div><div id="same"></div><img><script src="/example.js"></script>');
+  fs.writeFileSync(path.join(root, "dist/example.js"), '//# sourceMappingURL=example.js.map');
+  assert.doesNotMatch(run(["doctor"]), /duplicate ID/);
+  const result = run(["doctor", "--all"], { status: 1 });
+  assert.match(result, /duplicate ID "same"/);
+  assert.match(result, /image\(s\) without alt text/);
+  assert.match(result, /missing source map example\.js\.map/);
+  assert.match(result, /expected one canonical URL/);
+});
