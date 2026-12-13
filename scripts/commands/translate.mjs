@@ -5,7 +5,7 @@ import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
 import YAML from "yaml";
-import * as agents from "./agents.mjs";
+import * as agents from "../agents/runner.mjs";
 import {
   CLI,
   Fail,
@@ -16,11 +16,11 @@ import {
   read,
   warn,
   write,
-} from "./lib/ui.mjs";
-import { SCREEN, SECTION_PAGES, languages, normalizeCode } from "./lib/project.mjs";
-import { parseModule } from "./lib/literal.mjs";
+} from "../lib/ui.mjs";
+import { SCREEN, SECTION_PAGES, languages, normalizeCode } from "../lib/project.mjs";
+import { parseModule } from "../lib/literal.mjs";
 
-const SKILL = new URL("templates/SKILL.md", import.meta.url);
+const SKILL = new URL("../templates/SKILL.md", import.meta.url);
 const KINDS = ["posts", "pages", "pixels", "data"];
 const FRONT_MATTER = /^---[ \t]*\r?\n([\s\S]*?)\r?\n---[ \t]*(?:\r?\n|$)([\s\S]*)$/;
 const DATED = /^(\d{4}-\d{2}-\d{2})-(.+)$/;

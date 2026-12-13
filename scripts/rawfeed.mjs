@@ -17,9 +17,11 @@ import {
   run,
   site,
 } from "./lib/site.mjs";
-import { doctor, headers, minify } from "./maintenance.mjs";
-import { translate } from "./translate.mjs";
-import { NAMES, listModels, status } from "./agents.mjs";
+import { doctor } from "./commands/doctor.mjs";
+import { headers } from "./commands/headers.mjs";
+import { minify } from "./commands/minify.mjs";
+import { translate } from "./commands/translate.mjs";
+import { NAMES, listModels, status } from "./agents/runner.mjs";
 
 const pkg = JSON.parse(
   fs.readFileSync(new URL("../package.json", import.meta.url), "utf8"),
@@ -189,7 +191,11 @@ command("new", "Create an independent site copy", ["new ../my-site"])
   .action(createSite);
 command("doctor", "Check the settings that break a deployed site")
   .argument("[path]", "site directory")
-  .action((dir) => doctor(dir));
+  .option("--html", "check generated HTML for duplicate IDs and missing image alt attributes")
+  .option("--assets", "check published source maps")
+  .option("--seo", "check canonical URLs on indexable pages")
+  .option("--all", "enable all additional checks")
+  .action((dir, options) => doctor(dir, options));
 command("headers", "Generate security headers for hosting", [
   "headers --target nginx",
 ])

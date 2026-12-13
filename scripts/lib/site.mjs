@@ -3,7 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { CLI, Fail, fail, info, ok, warn } from "./ui.mjs";
-import { minify } from "../maintenance.mjs";
+import { minify } from "../commands/minify.mjs";
 
 export function run(program, argv) {
   const result = spawnSync(program, argv, { stdio: "inherit" });

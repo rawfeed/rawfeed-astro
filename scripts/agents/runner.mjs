@@ -4,7 +4,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
-import { fail, paint } from "./lib/ui.mjs";
+import { fail, paint } from "../lib/ui.mjs";
 
 export const NAMES = ["claude", "codex", "opencode"];
 export const TITLES = {
