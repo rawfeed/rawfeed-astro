@@ -93,21 +93,32 @@
   .related-posts {
     margin-bottom: 80px;
 
-    li {
-      list-style: none !important;
-    }
-
     &-title {
+      margin: 35px 0 12px;
+      padding: 0 8px 8px;
+      border-bottom: 1px solid var(--border-color);
       font-size: 1.05rem;
       font-weight: bold;
-      margin: 35px 0px 10px 0px;
     }
 
+    // One column of dates and one of titles, aligned across the rows.
     &-list {
+      display: grid;
+      grid-template-columns: max-content 1fr;
+      column-gap: 24px;
+      margin: 0;
+      padding: 0;
+
       &__item {
-        list-style: none;
-        padding: 0;
+        display: grid;
+        grid-column: 1 / -1;
+        grid-template-columns: subgrid;
+        align-items: baseline;
+        position: relative; // the link covers the whole row
         margin: 0;
+        padding: 10px 8px;
+        border-bottom: 1px dashed var(--border-color);
+        list-style: none !important;
 
         .draft-badge {
           @extend %draft-badge;
@@ -115,17 +126,34 @@
       }
 
       &__meta {
-        display: inline-block;
-        // min-width: 115px !important;
-        // font-family: "SUSE Mono", sans-serif;
-        font-optical-sizing: auto;
-        font-style: normal;
-        line-height: 1rem;
+        font-size: 0.85rem;
         color: var(--text-muted-color);
+        white-space: nowrap;
       }
 
       &__link {
+        text-decoration: none;
+
+        &::after {
+          content: "";
+          position: absolute;
+          inset: 0;
+        }
+      }
+
+      &__item:hover &__link,
+      &__link:focus-visible {
         text-decoration: underline;
+      }
+    }
+
+    @media (max-width: 575.98px) {
+      &-list {
+        grid-template-columns: 1fr;
+
+        &__item {
+          row-gap: 2px;
+        }
       }
     }
   }

@@ -79,14 +79,16 @@ if (post.related_posts.enable) {
   <!-- Comments -->
 
   {related.length > 0 && (
-    <div class="row related-posts">
+    <div class="related-posts">
       <h2 class="related-posts-title">[&nbsp;<Fragment set:html={or(post.related_posts.title, 'related posts')} />&nbsp;]</h2>
       <ul class="related-posts-list">
         {related.map(item => (
           <li class="related-posts-list__item">
-            <span class="related-posts-list__meta">{date(item.date)}</span>&nbsp;»&nbsp;
-            <a class="related-posts-list__link" href={relative(item.url)}>{item.title}</a>
-            {item.draft && <span class="draft-badge">[&nbsp;<Fragment set:html={or(blog.draft_badge, 'this is a draft')} />&nbsp;]</span>}
+            <time class="related-posts-list__meta" datetime={isoDate(item.date)}>{date(item.date)}</time>
+            <span class="related-posts-list__entry">
+              <a class="related-posts-list__link" href={relative(item.url)}>{item.title}</a>
+              {item.draft && <span class="draft-badge">[&nbsp;<Fragment set:html={or(blog.draft_badge, 'this is a draft')} />&nbsp;]</span>}
+            </span>
           </li>
         ))}
       </ul>
