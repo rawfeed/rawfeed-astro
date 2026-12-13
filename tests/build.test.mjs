@@ -21,7 +21,7 @@ test('publishes blog content, search and discovery endpoints', () => {
   const post = read('blog/content-styles-and-codeblocks/index.html');
   assert.match(post, /id="theology-h1"/);
   assert.match(post, /class="rouge-table"/);
-  assert.match(post, /youtube\.com\/embed/);
+  assert.match(post, /youtube-nocookie\.com\/embed/);
   const index = JSON.parse(read('assets/json/blog_search.json'));
   assert.ok(index.some(item => item.url === '/blog/content-styles-and-codeblocks/'));
   assert.match(read('feed.xml'), /<entry>/);

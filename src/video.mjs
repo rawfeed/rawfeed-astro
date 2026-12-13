@@ -13,15 +13,18 @@ function seconds(value) {
 function youtube(url) {
   const [first, second] = url.pathname.split('/').filter(Boolean);
   const short = url.hostname === 'youtu.be';
-  // An embed address is used as written.
-  if (!short && first === 'embed') return url.href;
+  // Embed addresses keep their path and query on the privacy-enhanced domain.
+  if (!short && first === 'embed') {
+    url.hostname = 'www.youtube-nocookie.com';
+    return url.href;
+  }
   const id = short ? first
     : first === 'watch' ? url.searchParams.get('v')
     : ['shorts', 'live', 'v'].includes(first) ? second
     : null;
   const list = url.searchParams.get('list');
   if (!id && !list) return null;
-  const embed = new URL('https://www.youtube.com/embed/' + encodeURIComponent(id || 'videoseries'));
+  const embed = new URL('https://www.youtube-nocookie.com/embed/' + encodeURIComponent(id || 'videoseries'));
   if (list) embed.searchParams.set('list', list);
   const start = seconds(url.searchParams.get('t') || url.searchParams.get('start'));
   if (start) embed.searchParams.set('start', String(start));

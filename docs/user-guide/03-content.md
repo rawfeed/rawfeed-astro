@@ -24,7 +24,7 @@ Markdown supports code blocks and rawfeed-astro helpers in `src/includes/markdow
 
 `url` accepts the address as you copy it:
 
-- YouTube (`watch`, `youtu.be`, `shorts`, `live`, playlists and embed addresses, with the start time `t=`), Vimeo and Dailymotion show their player.
+- YouTube (`watch`, `youtu.be`, `shorts`, `live`, playlists and embed addresses, with the start time `t=`) uses the privacy-enhanced `youtube-nocookie.com` player. Vimeo and Dailymotion show their players too.
 - Video files (`.mp4`, `.webm`, `.ogg`, `.mov`, ...), on your site or elsewhere, play in the browser's player.
 - Other pages show a player only if their host is in `services.csp['frame-src']` (`_config/integrations.ts`); give the embed address of that service. Otherwise they become a link.
 
