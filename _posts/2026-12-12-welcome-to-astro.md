@@ -1,7 +1,7 @@
 ---
 layout: blog/post
 title: "Welcome to Astro!"
-description: "Welcome to the Rawfeed Astro sample page"
+description: "Welcome to the RAWFeed Astro sample page"
 author: "William C. Canin"
 date: 2026-12-12 13:45:34 -0300
 update_date: 2026-12-12 13:48:11 -0300
@@ -39,7 +39,7 @@ tags: [party, celebration]
 ---
 ```
 
-rawfeed-astro highlights code snippets. You can write code blocks directly in Markdown using backticks:
+RAWFeed-astro highlights code snippets. You can write code blocks directly in Markdown using backticks:
 
 {% highlight javascript linenos %}
 function printHi(name) {
@@ -50,7 +50,7 @@ printHi("Rawfeed");
 // prints 'Hi, Rawfeed' to the console.
 {% endhighlight %}
 
-rawfeed-astro is built with Astro, which generates a static site: fast and flexible websites with no server to maintain.
+RAWFeed-astro is built with Astro, which generates a static site: fast and flexible websites with no server to maintain.
 
 Check out the [Astro documentation](https://docs.astro.build/) to learn more about what you can do with the framework.
 

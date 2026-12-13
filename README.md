@@ -1,6 +1,6 @@
-# rawfeed-astro
+# RAWFeed-astro
 
-An Astro static site with rawfeed-astro layouts, styles, and content conventions.
+An Astro static site with RAWFeed layouts, styles, and content conventions.
 
 Documentation is available in [docs/README.md](docs/README.md) and published at [rawfeed.github.io/rawfeed-astro/docs/](https://rawfeed.github.io/rawfeed-astro/docs/).
 
@@ -15,7 +15,7 @@ Use Node.js 22.23.4 or newer. Builds are written to `dist/`. Run `npm run serve`
 
 Edit the home page in `index.md`, posts in `_posts/`, pages in `_pages/`, and pixels in `_pixels/`. Drafts in `_drafts/` are available during development. Configure the production URL and base path in `_config/generic/site.ts`, and appearance, languages, and integrations in `_config/`. See [Configuration](docs/user-guide/04-configuration.md).
 
-The site reads rawfeed-astro YAML front matter and Markdown files directly. Liquid in layouts and helpers is rendered during the build. Put public directory listings and files in `pub/`.
+The site reads RAWFeed YAML front matter and Markdown files directly. Liquid in layouts and helpers is rendered during the build. Put public directory listings and files in `pub/`.
 
 Deploy the contents of `dist/` to a static hosting service. Set `url` in `_config/generic/site.ts` to the production origin to generate absolute URLs in the sitemap and feeds.
 

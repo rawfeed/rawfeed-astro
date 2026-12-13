@@ -1,6 +1,6 @@
-# rawfeed-astro documentation
+# RAWFeed-astro documentation
 
-The rawfeed-astro documentation explains how to install, configure, use, publish, and develop this Astro site.
+The RAWFeed-astro documentation explains how to install, configure, use, publish, and develop this Astro site.
 
 ## User guide
 
