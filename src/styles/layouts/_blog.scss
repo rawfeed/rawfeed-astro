@@ -125,8 +125,13 @@
 
 .blog-search__wrap {
   display: flex;
+  align-items: center;
   gap: 12px;
   margin-bottom: 20px;
+
+  .blog-search__btn-clean:hover {
+    text-decoration-line: underline;
+  }
 
   .blog-search__input {
     flex: 1;
