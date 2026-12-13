@@ -38,6 +38,9 @@ export default {
         text: 'clean',
       },
       results: 'results',
+      loading: 'Loading search index…',
+      load_error: 'Search is temporarily unavailable.',
+      retry: 'Try again',
       no_results: 'No results found',
       // What the index covers. Title and tags are always searched; the excerpt (the post `description`,
       // or the start of the post) too. The full text is opt-in because it makes the index file bigger.

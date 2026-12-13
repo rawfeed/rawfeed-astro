@@ -9,7 +9,10 @@ const { head, navbar, socials, footer, generic, settings, siteTitle } = v;
 
 const pageTitle = String(page.title ?? '').replaceAll('/', '');
 const documentTitle = page.url === v.homePath
-  ? `${or(String(siteTitle ?? '').replaceAll('/', ''), v.themeName)} | ${(site.url ?? '') + (site.baseurl ?? '')}`
+  ? [
+      or(String(siteTitle ?? '').replaceAll('/', ''), v.themeName),
+      (site.url ?? '') + (site.baseurl ?? ''),
+    ].filter(Boolean).join(' | ')
   : `${pageTitle.slice(0, 1).toUpperCase()}${pageTitle.slice(1)} | ${or(siteTitle, v.themeName)}`;
 const description = truncate(stripHtml(or(page.description, navbar.description)), 160);
 const canonical = absolute(page.url);

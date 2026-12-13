@@ -8,6 +8,8 @@ import Subnav from '../components/Subnav.astro';
 import { markdown, relative, site } from '../site.mjs';
 
 const { page } = Astro.props;
+// Inspect the rendered components as well as Markdown (e.g. the contact guide).
+const content = await Astro.slots.render('default');
 const i18n = site.rawfeed_i18n;
 const code = page.lang_code || i18n.default;
 const screen = i18n.screen[code] || site.data.screen;
@@ -34,6 +36,7 @@ const bodyStyle = {
 <html id="top" lang={i18n.langs.find(item => item.code === code)?.bcp47 || site.rawfeed_lang.bcp47} data-theme={themeDefault === 'dark' ? 'dark' : 'light'} data-theme-default={themeDefault}>
   <Head page={page} />
   <body
+    data-toc-title={page.toc?.enable ? screen.page?.page?.toc?.title : undefined}
     data-layout={page.layout || ''}
     data-terminal-enabled={String(site.data.screen.home.home.terminal.enable || false)}
     data-copy-label={blog.copy_code || 'Copy code'}
@@ -54,9 +57,9 @@ const bodyStyle = {
           </div>
           <div id="weblog-content" data-view={page.layout} tabindex="-1">
             {page.layout === 'blog/index' && <SearchPanel page={page} />}
-            <slot />
+            <Fragment set:html={content} />
           </div>
-        </> : <slot />}
+        </> : <Fragment set:html={content} />}
         {page.url === (i18n.paths[code]?.home || '/') && (
           <SocialIcons socials={screen.socials?.socials} position="home" />
         )}
@@ -65,13 +68,20 @@ const bodyStyle = {
     <Footer screen={screen} />
     <script is:inline src={relative('/assets/vendors/bootstrap-5.2.3/js/bootstrap.bundle.min.js')}></script>
     <script is:inline src={relative('/assets/js/default.js')}></script>
-    {isWeblog && blog.search?.enable && <script is:inline src={relative('/assets/vendors/fuse.min.js')} defer></script>}
-    <script is:inline src={relative(jsPath + 'blog.js')}></script>
-    <script is:inline src={relative(jsPath + 'home.js')}></script>
-    <script is:inline src={relative('/assets/js/page.js')}></script>
-    <script is:inline src={relative(jsPath + 'contact.js')}></script>
-    <script is:inline src={relative(jsPath + 'donate.js')}></script>
-    {isWeblog && blog.tags?.per_page > 0 && <script is:inline src={relative('/assets/js/tag_pages.js')}></script>}
-    {page.toc?.enable && <script is:inline src={relative(jsPath + 'toc.js')}></script>}
+    {isWeblog && <>
+      {blog.search?.enable && <>
+        <script is:inline src={relative('/assets/vendors/fuse.min.js')} defer></script>
+        <script is:inline src={relative(jsPath + 'search.js')} defer></script>
+      </>}
+      {blog.tags?.per_page > 0 && <script is:inline src={relative('/assets/js/tag_pages.js')} defer></script>}
+      <script is:inline src={relative('/assets/js/blog.js')} defer></script>
+    </>}
+    {content.includes('id="terminal"') && <script is:inline src={relative(jsPath + 'home.js')} defer></script>}
+    {content.includes('id="contactForm"') && <script is:inline src={relative(jsPath + 'contact.js')} defer></script>}
+    {content.includes('id="donation"') && <script is:inline src={relative(jsPath + 'donate.js')} defer></script>}
+    {content.includes('details-start') && <script is:inline src={relative('/assets/js/details.js')} defer></script>}
+    {content.includes('tabs-start') && <script is:inline src={relative('/assets/js/tabs.js')} defer></script>}
+    {content.includes('id="chart-') && <script is:inline src={relative('/assets/js/charts.js')} defer></script>}
+    {page.toc?.enable && <script is:inline src={relative('/assets/js/toc.js')}></script>}
   </body>
 </html>

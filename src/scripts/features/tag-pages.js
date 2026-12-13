@@ -55,5 +55,4 @@ function initializeTagPage() {
   show(start ? parseInt(start[1], 10) : 1);
 }
 
-document.addEventListener('DOMContentLoaded', initializeTagPage);
 document.addEventListener('rawfeed:weblog-content', initializeTagPage);

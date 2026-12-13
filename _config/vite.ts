@@ -53,8 +53,8 @@ export const contentReload = {
   handleHotUpdate({ file, server }: HmrContext) {
     // _config/: the CLI (blog:disable, lang:add...) and the user change it while the server runs.
     const isConfig = file.startsWith(path.resolve('_config') + path.sep);
-    // Styles and Liquid includes are read by the site at build time, so they count as content.
-    const isTheme = /\/src\/(styles|includes)\//.test(file);
+    // Styles, browser scripts and Liquid includes are read by the site at build time, so they count as content.
+    const isTheme = /\/src\/(styles|includes|scripts)\//.test(file);
     if (isConfig || isTheme || (/\.(md|scss|html)$/.test(file) && !file.includes('/src/'))) {
       if (isConfig) server.moduleGraph.invalidateAll();
       const module = server.moduleGraph.getModulesByFile(new URL('../src/site.mjs', import.meta.url).pathname);

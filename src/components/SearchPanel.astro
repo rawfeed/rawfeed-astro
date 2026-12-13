@@ -12,6 +12,12 @@ const { search } = view(page).blog;
       <a id="blog-search__btn-clean" class="blog-search__btn-clean text-link" href="#blog-search__input">{search.button_clean.text}</a>
     </div>
 
+    <div role="status">
+      <span id="blog-search__loading" hidden>{or(search.loading, 'Loading search index…')}</span>
+      <span id="blog-search__error" hidden>{or(search.load_error, 'Search is temporarily unavailable.')}</span>
+    </div>
+    <button type="button" id="blog-search__retry" class="text-link" hidden>{or(search.retry, 'Try again')}</button>
+
     <div id="blog-search__results-wrap" hidden>
       <h2 class="blog-subtitle" aria-live="polite"></h2>
       <p id="blog-search__no-results" hidden>{or(search.no_results, 'No results found')}</p>
