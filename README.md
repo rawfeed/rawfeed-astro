@@ -1,57 +1,68 @@
-# RAWFeed-astro
+<div align="center">
+  <img src="https://raw.githubusercontent.com/rawfeed/rawfeed-brand/refs/heads/main/SVG/rawfeed-mark.svg" alt="RAWFeed" width="120">
+  <br>
+  <strong>Astro</strong>
+  <br><br>
+  <sub>A minimalist, feature-rich RAWFeed site built with Astro.</sub>
+  <br><br>
+  <a href="https://astro.build/"><img src="https://img.shields.io/badge/Astro-7.5%2B-BC52EE?logo=astro&logoColor=white" alt="Astro 7.5 or newer"></a>
+  <a href="https://nodejs.org/"><img src="https://img.shields.io/badge/Node.js-22.23.4%2B-339933?logo=nodedotjs&logoColor=white" alt="Node.js 22.23.4 or newer"></a>
+  <a href="./LICENSE"><img src="https://img.shields.io/badge/License-CC%20BY%204.0-blue" alt="CC BY 4.0"></a>
+  <br>
+  <a href="https://github.com/rawfeed/rawfeed-astro/actions/workflows/ci.yml"><img src="https://github.com/rawfeed/rawfeed-astro/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://github.com/rawfeed/rawfeed-astro/issues"><img src="https://img.shields.io/github/issues/rawfeed/rawfeed-astro" alt="GitHub issues"></a>
+  <a href="https://github.com/rawfeed/rawfeed-astro/pulls"><img src="https://img.shields.io/github/issues-pr/rawfeed/rawfeed-astro" alt="GitHub pull requests"></a>
+  <br><br>
+  <a href="https://rawfeed.github.io/rawfeed-astro/docs/">Documentation</a>
+</div>
 
-An Astro static site with RAWFeed layouts, styles, and content conventions.
+## About
 
-Documentation is available in [docs/README.md](docs/README.md) and published at [rawfeed.github.io/rawfeed-astro/docs/](https://rawfeed.github.io/rawfeed-astro/docs/).
+RAWFeed Astro is a customizable static site for blogs, personal pages, and portfolios. It combines Astro's build workflow with RAWFeed's terminal-inspired home page and content tools. The source content is Markdown with YAML front matter; the site is generated as static files ready for any static host.
+
+## Features
+
+- Terminal-style home page with navigation, language selection, and light/dark themes.
+- Blog with search, tags, categories, archives, pagination, and Atom/JSON feed options.
+- Pixels gallery, resume, contact, donate, and license pages.
+- Localized content and interface labels, with commands to add languages and translate content.
+- Markdown helpers for alerts, tabs, details, charts, images, and video.
+- Image optimization with WebP and AVIF variants, minified output, and deployment headers.
+- `rawfeed` CLI for creating content, configuring sections, backups, translations, and maintenance.
+
+## Quick start
+
+Install Node.js 22.23.4 or newer, then clone the repository and start the development server:
 
 ```sh
+git clone https://github.com/rawfeed/rawfeed-astro.git
+cd rawfeed-astro
 npm ci
 npm run serve
-npm run build
-npm run preview
 ```
 
-Use Node.js 22.23.4 or newer. Builds are written to `dist/`. Run `npm run serve` to start the Astro development server on port 4321.
+Open [http://localhost:4321](http://localhost:4321). Run `npm run build` to generate the production site in `dist/`, and `npm run preview` to inspect it locally.
 
-Edit the home page in `index.md`, posts in `_posts/`, pages in `_pages/`, and pixels in `_pixels/`. Drafts in `_drafts/` are available during development. Configure the production URL and base path in `_config/generic/site.ts`, and appearance, languages, and integrations in `_config/`. See [Configuration](docs/user-guide/04-configuration.md).
+To create a separate site from this project, use `npm run rawfeed -- new my-site`, then install dependencies and run it from the new directory. Set the production URL and base path in `_config/generic/site.ts` before deploying `dist/`.
 
-The site reads RAWFeed YAML front matter and Markdown files directly. Liquid in layouts and helpers is rendered during the build. Put public directory listings and files in `pub/`.
+## Content and configuration
 
-Deploy the contents of `dist/` to a static hosting service. Set `url` in `_config/generic/site.ts` to the production origin to generate absolute URLs in the sitemap and feeds.
+- Edit the home page in `index.md`, posts in `_posts/`, drafts in `_drafts/`, pages in `_pages/`, and gallery entries in `_pixels/`.
+- Put public files and directory listings in `pub/`; static assets live in `assets/`.
+- Set the canonical URL and deployment base in `_config/generic/site.ts`. Configure appearance, languages, and integrations in `_config/`.
+- Run `npm run rawfeed` to list commands. For example: `npm run rawfeed -- create:draft`, `npm run rawfeed -- create:page`, or `npm run rawfeed -- lang:add es`.
 
-## Local commands
+## Documentation
 
-Run project commands from the site folder with `npm run rawfeed -- <command> [options]`, which mirrors `bundle exec rawfeed <command>` in rawfeed-jekyll. Run `npm run rawfeed` to list the commands, grouped, with a description of each. For example:
+- [User guides and command reference](docs/README.md)
+- [Developer setup and internals](DEVELOPMENT.md)
+- [Installation](docs/user-guide/01-installation.md)
+- [Writing content](docs/user-guide/03-content.md)
+- [Configuration](docs/user-guide/04-configuration.md)
+- [Deployment](docs/user-guide/05-deployment.md)
 
-```sh
-npm run rawfeed -- create:draft
-npm run rawfeed -- post:draft
-npm run rawfeed -- post:list --tag=example
-npm run rawfeed -- create:page
-npm run rawfeed -- create:pixel
-npm run rawfeed -- lang:add es
-npm run rawfeed -- blog:translate --lang es --dry-run
-npm run rawfeed -- blog:translate --lang es -a codex
-npm run rawfeed ai -a codex -lm
-npm run rawfeed ai status
-npm run rawfeed -- headers --target nginx
-npm run rawfeed -- backup
-```
+The documentation is also published at [rawfeed.github.io/rawfeed-astro/docs](https://rawfeed.github.io/rawfeed-astro/docs/).
 
-Show help for one command with `npm run rawfeed -- help blog:translate`, `npm run rawfeed -- blog:translate help`, or `npm run rawfeed -- blog:translate --help`. The forms are equivalent. Without `--`, npm keeps options like `--help` for itself. Unknown options and extra arguments are errors, except for `serve`, `build`, and `preview`, which pass their options to Astro. `npm run rawfeed -- build --help` shows Astro's options; `npm run rawfeed -- help build` shows rawfeed's help.
+## License
 
-Translations use the locally installed tool selected with `-a claude|codex|opencode`. Use `--dry-run` to list the files without translating, and `--update` to refresh outdated translations. With `translate`, `--only posts,pages,pixels,data` chooses the content types, and `--install-skill` copies the translation instructions for the agents. Details are in [docs/user-guide/02-commands.md](docs/user-guide/02-commands.md).
-
-| Task | Commands |
-| --- | --- |
-| Show commands and version | `help`, `version`, `rawfeed` |
-| Create and serve a site | `new [path] [--force]`, `install`, `serve`, `build`, `preview`, `test` |
-| Manage content | `create:draft`, `create:page`, `create:pixel`, `post:draft`, `post:list` |
-| Restore pages | `restore:contact`, `restore:donate`, `restore:licenses`, `restore:resume` |
-| Switch sections | `home:about`, `home:blog`, `blog:enable`, `blog:disable`, `pixels:enable`, `pixels:disable` |
-| Manage languages | `lang:add`, `lang:rm` |
-| Translate | `translate`, `blog:translate`, `page:translate`, `pixel:translate`, `config:translate` |
-| Inspect AI tools | `ai status`, `ai -a codex -lm` |
-| Maintain the site | `doctor`, `headers`, `backup`, `minify`, `clean:cache`, `clean:all` |
-
-Run `npm install` to install dependencies. The build writes static HTML to `dist/`, re-optimizes its JPEG and PNG images, and writes WebP and AVIF copies. Choose a different output directory with `npm run rawfeed -- build --destination another-folder`. Backups require the `zip` executable. Run `npm test` to build the site and check the commands in a temporary directory.
+This project is licensed under [Creative Commons Attribution 4.0 International](LICENSE).
