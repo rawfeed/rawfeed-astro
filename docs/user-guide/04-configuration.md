@@ -73,3 +73,15 @@ Move your existing site settings, `state.json`, and any translated `screen/` fil
 | `_includes/` | `src/includes/` |
 
 A language can still override these settings with `_config/screen/<code>/generic.ts` or `_config/screen/<code>/head.ts`, using the key shapes of the old files, as default exports.
+
+## Social icons
+
+Edit `_config/screen/socials.ts` to display social links as icons. Set `socials.enable` and `socials.icons.enable` to `true`. Set `socials.icons.position` to `navbar`, `footer`, or `home`. The default position is `navbar`, and only one position is displayed at a time. Set `socials.icons.enable` to `false` to hide the icons while keeping the configured text links available.
+
+| Position | Placement |
+| --- | --- |
+| `navbar` (default) | Beside the site name and description, or below them on narrow screens |
+| `footer` | Above the footer credits |
+| `home` | After the home content, including the terminal shortcuts when present |
+
+Add an optional `icon` property to each link you want displayed visually. Its value uses two Font Awesome Free classes, the family and the icon name. For example, `fa-brands fa-github`, `fa-brands fa-instagram`, and `fa-solid fa-envelope`. Find available icons in the [Font Awesome Free catalog](https://fontawesome.com/search?ic=free), then use the class names shown for the icon. The project includes the free brand and solid icon sets locally. Links without an `icon` remain in the terminal and Markdown text lists, but do not appear in the icon row. If an icon class cannot be resolved, the build logs a warning and skips that icon. Each displayed icon uses the link's `title` for its tooltip and accessible name.

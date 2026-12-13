@@ -1,4 +1,5 @@
 ---
+import SocialIcons from './SocialIcons.astro';
 import { markdown, relative, site } from '../site.mjs';
 
 const { screen } = Astro.props;
@@ -11,6 +12,7 @@ const { copyright, licenses, top_button: topButton } = footer;
 )}
 <footer class="footer">
   <div class="wrap">
+    <SocialIcons socials={screen.socials?.socials} position="footer" />
     <div class="footer-wrapper">
       {copyright && (
         <div class="footer-copyright">

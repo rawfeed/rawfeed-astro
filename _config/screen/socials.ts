@@ -1,9 +1,13 @@
 // section: [social network]
-// note: if you want more, just add more "title" and "url".
+// Add links with a title, URL, and optional Font Awesome icon class.
 
 export default {
   socials: {
     enable: true,
+    icons: {
+      enable: true,
+      position: 'navbar', // navbar | footer | home
+    },
     description: {
       text: `These are my social networks:
 `,
@@ -20,12 +24,14 @@ export default {
     },
     links: [
       {
+        icon: 'fa-brands fa-github',
         title: 'Rawfeed Astro GitHub',
         url: 'https://github.com/rawfeed/rawfeed-astro/',
       },
       {
-        title: 'Rawfeed Astro Issues',
-        url: 'https://github.com/rawfeed/rawfeed-astro/issues/',
+        icon: 'fa-solid fa-suitcase',
+        title: 'Rawfeed Projects',
+        url: 'https://rawfeed.github.io/',
       },
     ],
   },

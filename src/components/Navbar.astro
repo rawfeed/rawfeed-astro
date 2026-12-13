@@ -1,4 +1,5 @@
 ---
+import SocialIcons from './SocialIcons.astro';
 import LangSwitch from './LangSwitch.astro';
 import { relative, site } from '../site.mjs';
 import { compare, or, view } from '../view.mjs';
@@ -88,6 +89,7 @@ const hasPub = assets.some(path => path.includes('/pub/'));
         : <div class="title">{title}</div>}
       <p class="description">{or(navbar.description, 'A static site built with Astro')}</p>
     </div>
+    <SocialIcons socials={v.socials} position="navbar" />
   </div>
 
   <nav class="menu" role="navigation" aria-label={or(navbar.menu.label, 'Main menu')}>

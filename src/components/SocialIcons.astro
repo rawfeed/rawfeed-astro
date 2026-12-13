@@ -1,0 +1,37 @@
+---
+import { fab } from '@fortawesome/free-brands-svg-icons';
+import { fas } from '@fortawesome/free-solid-svg-icons';
+
+const { socials, position } = Astro.props;
+const configured = socials?.icons?.position;
+const selected = ['navbar', 'footer', 'home'].includes(configured) ? configured : 'navbar';
+const catalogs = { 'fa-brands': fab, 'fa-solid': fas };
+const links = [];
+
+if (socials?.enable && socials.icons?.enable && selected === position) {
+  for (const item of socials.links || []) {
+    if (!item.icon?.trim()) continue;
+    const [family, name, ...extra] = item.icon.trim().split(/\s+/);
+    const icon = !extra.length && /^fa-[a-z0-9-]+$/.test(name) &&
+      Object.hasOwn(catalogs, family) &&
+      Object.values(catalogs[family]).find(definition => 'fa-' + definition.iconName === name ||
+        definition.icon[2].includes(name.slice(3)));
+    if (!icon) {
+      console.warn(`Unknown social icon "${item.icon}" for "${item.title}"`);
+      continue;
+    }
+    links.push({ ...item, definition: icon.icon });
+  }
+}
+---
+{links.length > 0 && (
+  <div class={`social-icons social-icons--${position}`}>
+    {links.map(({ title, url, definition: [width, height, , , paths] }) => (
+      <a href={url} title={title} aria-label={title} target="_blank" rel="noopener noreferrer">
+        <svg viewBox={`0 0 ${width} ${height}`} fill="currentColor" aria-hidden="true" focusable="false">
+          {[paths].flat().map(path => <path d={path} />)}
+        </svg>
+      </a>
+    ))}
+  </div>
+)}
