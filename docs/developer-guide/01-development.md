@@ -21,8 +21,8 @@ Install Node.js 22.23.4 or newer and run `npm ci`. Use `npm run serve` for the d
 - `src/includes/` holds the Liquid includes (`markdown/`, `feed/`, `assigned`, and `contact/google-apps-script.gs`), and `src/styles/` holds the Sass partials and `src/styles/main.scss`.
 - `src/view.mjs` gives the components the language, paths, screen texts and settings; `src/integrations.mjs` resolves the CAPTCHA and analytics settings.
 - Liquid is used only by content (`{% include markdown/... %}` and `{% highlight %}` in posts and pages), the shortcodes in `src/includes/markdown/`, the scripts in `assets/js/` and the feeds in `src/includes/feed/`.
-- `config/` holds the settings (see [Configuration](../user-guide/04-configuration.md)). `astro.config.mjs` only passes them to Astro, and the CLI imports them directly, so they use erasable TypeScript only (no `enum` or `namespace`) and `.ts` extensions in imports.
-- `config/screen/` holds the interface texts, loaded by `src/site.mjs`. They hold only literal data (no imports, variables or function calls), because the CLI reads them without running them.
+- `_config/` holds the settings (see [Configuration](../user-guide/04-configuration.md)). `astro.config.mjs` only passes them to Astro, and the CLI imports them directly, so they use erasable TypeScript only (no `enum` or `namespace`) and `.ts` extensions in imports.
+- `_config/screen/` holds the interface texts, loaded by `src/site.mjs`. They hold only literal data (no imports, variables or function calls), because the CLI reads them without running them.
 - Content folders (`_posts/`, `_pages/`, `_pixels/`, and `_drafts/`) are the ones you edit. `assets/`, `blog/`, `pixels/`, and `pub/` stay in the root.
 - `scripts/` contains the local command line and maintenance tools (see below).
 - `tests/` checks generated routes, assets, and command workflows: `build.test.mjs` for the built site and `commands.test.mjs` for the commands.
@@ -33,13 +33,13 @@ The site is generated statically by Astro. Keep content and settings in the exis
 
 `scripts/` is separate from `src/`, which renders the site. The files are:
 
-- `rawfeed.mjs`: the entry point of `npm run rawfeed`. It defines every command with Commander (groups, options, and help examples), and it adapts the `ai` and `help` forms. Commands other than `ai` and `version` stop unless the folder has `config/index.ts` and `config/state.json`.
+- `rawfeed.mjs`: the entry point of `npm run rawfeed`. It defines every command with Commander (groups, options, and help examples), and it adapts the `ai` and `help` forms. Commands other than `ai` and `version` stop unless the folder has `_config/index.ts` and `_config/state.json`.
 - `lib/ui.mjs`: terminal messages, questions (`ask`, `confirm`), expected failures (`Fail`), and writes that go through a temporary file.
 - `lib/project.mjs`: the site checks, the language list, language code normalization, and YAML editing that keeps comments.
 - `lib/content.mjs`: `create:*`, `restore:*`, `post:list`, and `post:draft`.
 - `lib/sections.mjs`: `home:*` and the `blog:*` and `pixels:*` switches.
 - `lib/languages.mjs`: `lang:add` and `lang:rm`.
-- `lib/literal.mjs`: reads the `config/screen/` data modules as literals, without running them. `translate.mjs` and `maintenance.mjs` use it.
+- `lib/literal.mjs`: reads the `_config/screen/` data modules as literals, without running them. `translate.mjs` and `maintenance.mjs` use it.
 - `lib/site.mjs`: `serve`, `build`, and `preview` (which run Astro), and `install`, `clean`, `backup`, and `new`.
 - `translate.mjs`: the translation commands. It finds the missing and outdated files, builds each request, checks the answer, and writes the file. The AI only translates the text.
 - `agents.mjs`: runs Claude Code, Codex, or OpenCode in non-interactive mode, without tools, and reports their models and status.

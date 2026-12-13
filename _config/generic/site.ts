@@ -27,7 +27,7 @@ export const siteConfig: SiteConfig = {
   },
 
   // ---------- CAUTION!!! Change these only if you REALLY know what you are doing. ----------
-  // blog:enable/disable and pixels:enable/disable write to config/state.json, not here.
+  // blog:enable/disable and pixels:enable/disable write to _config/state.json, not here.
   permalinks: { posts: '/blog/:title/', pixels: '/pixels/:title/' },
   // One page per tag.
   tags: { enabled: true, layout: 'blog/posts_by_tag', permalink: '/blog/tags/:name/' },

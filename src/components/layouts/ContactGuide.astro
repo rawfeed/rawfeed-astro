@@ -46,12 +46,12 @@ const samples = [
     The contact form sends e-mails through <strong>Google Apps Script</strong> and blocks robots with
     <strong>Google Cloud Fraud Defense</strong> (the evolution of Google reCAPTCHA) <strong>or</strong>
     <strong>Cloudflare Turnstile</strong>. The form stays disabled until the items below are set in
-    <code>config/integrations.ts</code>. Follow the steps on this page (about 15 minutes).
+    <code>_config/integrations.ts</code>. Follow the steps on this page (about 15 minutes).
   </p>
 
   <table class="contact-disabled__status">
     <thead>
-      <tr><th>Setting (<code>config/integrations.ts</code>)</th><th>Status</th></tr>
+      <tr><th>Setting (<code>_config/integrations.ts</code>)</th><th>Status</th></tr>
     </thead>
     <tbody>
       <tr>
@@ -211,7 +211,7 @@ const samples = [
       <tr><td><code>TO_ADDRESS</code></td><td>E-mail that receives the messages.</td></tr>
       <tr><td><code>SITE</code></td><td>Your site URL, e.g. <code>https://example.com</code>.</td></tr>
       <tr><td><code>LOGO_URL</code></td><td>Logo shown in the e-mail (<code>""</code> to hide it).</td></tr>
-      <tr><td><code>MINIMUM_MESSAGE</code></td><td>Same value as <code>contact.message.characters.min</code> in <code>config/screen/contact.ts</code>.</td></tr>
+      <tr><td><code>MINIMUM_MESSAGE</code></td><td>Same value as <code>contact.message.characters.min</code> in <code>_config/screen/contact.ts</code>.</td></tr>
       <tr><td><code>MAXIMUM_MESSAGE</code></td><td>Longest message accepted.</td></tr>
       <tr><td><code>EXPECTED_ACTION</code></td><td>Same value as <code>action</code> in <code>services.captcha</code> (default <code>contact</code>).</td></tr>
       <tr><td><code>MIN_SCORE</code></td><td>Fraud Defense only: lowest score accepted, from <code>0.0</code> (bot) to <code>1.0</code> (human).</td></tr>
@@ -296,7 +296,7 @@ const samples = [
 
   <h2>Step 6 &mdash; Configure the theme</h2>
 
-  <p>Edit <code>config/integrations.ts</code> of your site:</p>
+  <p>Edit <code>_config/integrations.ts</code> of your site:</p>
 
   <div id="tabs-start" class="tabs-start" aria-hidden="true"></div>
 
@@ -330,12 +330,12 @@ const samples = [
     <tbody>
       <tr><td><code>No captcha configured in Script Properties.</code></td><td>Add the properties of Step 4.</td></tr>
       <tr><td><code>Both providers are configured...</code></td><td>Add <code>CAPTCHA_PROVIDER</code> to the Script Properties.</td></tr>
-      <tr><td><code>Provider mismatch...</code></td><td><code>provider</code> in <code>config/integrations.ts</code> and the Script Properties point to different providers.</td></tr>
+      <tr><td><code>Provider mismatch...</code></td><td><code>provider</code> in <code>_config/integrations.ts</code> and the Script Properties point to different providers.</td></tr>
       <tr><td><code>...validation failed (invalid-input-secret)</code></td><td>Wrong secret key in the Script Properties.</td></tr>
       <tr><td><code>...(timeout-or-duplicate)</code></td><td>The token expired or was reused: reload the page and send again.</td></tr>
       <tr><td><code>Fraud Defense API error (HTTP 400/403)</code></td><td>Check <code>FRAUD_DEFENSE_PROJECT_ID</code>, that the reCAPTCHA Enterprise API is enabled and that the API key is allowed to use it.</td></tr>
-      <tr><td><code>Fraud Defense token invalid (...)</code></td><td><code>FRAUD_DEFENSE_SITE_KEY</code> differs from <code>site_key</code> in <code>config/integrations.ts</code>, or the domain is not in the key's domain list.</td></tr>
-      <tr><td><code>...action mismatch</code></td><td>Use the same <code>action</code> in <code>config/integrations.ts</code> and <code>EXPECTED_ACTION</code> in the script.</td></tr>
+      <tr><td><code>Fraud Defense token invalid (...)</code></td><td><code>FRAUD_DEFENSE_SITE_KEY</code> differs from <code>site_key</code> in <code>_config/integrations.ts</code>, or the domain is not in the key's domain list.</td></tr>
+      <tr><td><code>...action mismatch</code></td><td>Use the same <code>action</code> in <code>_config/integrations.ts</code> and <code>EXPECTED_ACTION</code> in the script.</td></tr>
       <tr><td><code>...hostname not allowed</code></td><td>Add the domain to <code>ALLOWED_HOSTNAMES</code>.</td></tr>
       <tr><td><code>Fraud Defense score too low</code></td><td>New keys may return low scores during the first days. Lower <code>MIN_SCORE</code> or use a <em>Checkbox</em> key.</td></tr>
       <tr><td><code>Daily e-mail quota reached.</code></td><td><code>MailApp</code> sends up to 100 e-mails per day on free Google accounts (1,500 on Google Workspace).</td></tr>

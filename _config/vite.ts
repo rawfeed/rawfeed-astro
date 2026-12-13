@@ -51,8 +51,8 @@ export const contentReload = {
     });
   },
   handleHotUpdate({ file, server }: HmrContext) {
-    // config/: the CLI (blog:disable, lang:add...) and the user change it while the server runs.
-    const isConfig = file.startsWith(path.resolve('config') + path.sep);
+    // _config/: the CLI (blog:disable, lang:add...) and the user change it while the server runs.
+    const isConfig = file.startsWith(path.resolve('_config') + path.sep);
     // Styles and Liquid includes are read by the site at build time, so they count as content.
     const isTheme = /\/src\/(styles|includes)\//.test(file);
     if (isConfig || isTheme || (/\.(md|scss|html)$/.test(file) && !file.includes('/src/'))) {

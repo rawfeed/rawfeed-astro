@@ -233,7 +233,7 @@ test("switches sections off in every language", (t) => {
   for (const page of ["blog/index.md", "_pages/es/blog/index.md"])
     assert.match(file(page), /published: false/, page);
   assert.match(file("_pages/es/pixels/index.md"), /published: false/);
-  const state = () => JSON.parse(file("config/state.json"));
+  const state = () => JSON.parse(file("_config/state.json"));
   assert.deepEqual(state().languages, ["en-us", "pt-br", "es"]);
   assert.deepEqual(state().blog, { published: false, pagination: false });
   assert.deepEqual(state().pixels, { published: false });
@@ -272,10 +272,10 @@ test("checks the site, writes headers and backs it up", (t) => {
   assert.match(run(["clean"], { status: 1 }), /Missing argument/);
   assert.match(run(["clean", "--all"]), /No items to clean/);
   const empty = path.join(root, "test-bin");
-  assert.match(run(["doctor"], { cwd: empty, status: 1 }), /config\/index\.ts or config\/state\.json not found/);
+  assert.match(run(["doctor"], { cwd: empty, status: 1 }), /_config\/index\.ts or _config\/state\.json not found/);
 });
 
-test("translates the interface texts of config/screen and rejects code in the answer", (t) => {
+test("translates the interface texts of _config/screen and rejects code in the answer", (t) => {
   const { root, run, file } = site(t);
   fs.symlinkSync(path.resolve("node_modules"), path.join(root, "node_modules"), "junction");
   assert.equal(fs.existsSync(path.join(root, "_data")), false);
@@ -293,31 +293,31 @@ test("translates the interface texts of config/screen and rejects code in the an
     );
   const only = (name) => [
     "config:translate", "-a", "claude", "-l", "es", "-y", "-i",
-    fs.readdirSync(path.join(root, "config/screen")).filter((f) => f.endsWith(".ts") && f !== name).join(","),
+    fs.readdirSync(path.join(root, "_config/screen")).filter((f) => f.endsWith(".ts") && f !== name).join(","),
   ];
   mock("subtitle: 'posts'", "subtitle: 'entradas'");
   run(only("blog.ts"));
-  const blog = file("config/screen/es/blog.ts");
+  const blog = file("_config/screen/es/blog.ts");
   assert.match(blog, /^\/\/ rawfeed_source: \w+\n/);
   assert.match(blog, /subtitle: 'entradas'/);
   assert.match(run(["config:translate", "-l", "es", "-n"]), /1 file\(s\) up to date/);
   // An answer with code is never written, nor run.
-  const before = file("config/screen/es/footer.ts");
+  const before = file("_config/screen/es/footer.ts");
   mock("title: 'rawfeed-astro'", "title: process.exit(9)");
   assert.match(run(only("footer.ts"), { status: 1 }), /not a data module/);
-  assert.equal(file("config/screen/es/footer.ts"), before);
+  assert.equal(file("_config/screen/es/footer.ts"), before);
   run(["build"]);
   assert.match(file("dist/es/blog/index.html"), /entradas/);
   assert.doesNotMatch(file("dist/blog/index.html"), /entradas/);
 });
 
-test("reads url, base and the sections from config/", (t) => {
+test("reads url, base and the sections from _config/", (t) => {
   const { root, run, file } = site(t);
   fs.symlinkSync(path.resolve("node_modules"), path.join(root, "node_modules"), "junction");
-  const settings = path.join(root, "config/generic/site.ts");
+  const settings = path.join(root, "_config/generic/site.ts");
   fs.writeFileSync(
     settings,
-    file("config/generic/site.ts")
+    file("_config/generic/site.ts")
       .replace("  url: '',", "  url: 'https://example.com',")
       .replace("  base: '',", "  base: '/sub',"),
   );
@@ -359,10 +359,10 @@ test("shows the pub menu link only when pub/ has published files", (t) => {
 test("hides the description and tags of the blog list when blog.list turns them off", (t) => {
   const { root, run, file } = site(t);
   fs.symlinkSync(path.resolve("node_modules"), path.join(root, "node_modules"), "junction");
-  const settings = path.join(root, "config/screen/blog.ts");
+  const settings = path.join(root, "_config/screen/blog.ts");
   fs.writeFileSync(
     settings,
-    file("config/screen/blog.ts")
+    file("_config/screen/blog.ts")
       .replace("description: true,", "description: false,")
       .replace("tags: true,", "tags: false,"),
   );

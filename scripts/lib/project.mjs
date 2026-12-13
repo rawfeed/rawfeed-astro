@@ -5,11 +5,11 @@ import path from "node:path";
 import YAML from "yaml";
 import { CLI, fail, ok, read, warn, write } from "./ui.mjs";
 
-export const CONFIG = "config/index.ts";
-// The values the CLI changes. The rest of config/ is edited by hand.
-export const STATE = "config/state.json";
-// Interface texts: config/screen/<name>.ts, and config/screen/<code>/ for the other languages.
-export const SCREEN = "config/screen";
+export const CONFIG = "_config/index.ts";
+// The values the CLI changes. The rest of _config/ is edited by hand.
+export const STATE = "_config/state.json";
+// Interface texts: _config/screen/<name>.ts, and _config/screen/<code>/ for the other languages.
+export const SCREEN = "_config/screen";
 // Pages of the theme sections. Each language has its own copy in _pages/<code>/.
 export const SECTION_PAGES = [
   "blog/index.md",
@@ -85,7 +85,7 @@ export function editYaml(file, changes, { front = false, optional } = {}) {
 }
 
 let backedUp = false;
-// Applies `change` to config/state.json. The first change of a run keeps a .bak copy.
+// Applies `change` to _config/state.json. The first change of a run keeps a .bak copy.
 export function editState(change) {
   const state = readState();
   change(state);

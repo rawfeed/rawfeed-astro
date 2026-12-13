@@ -1,7 +1,7 @@
 import { defineConfig } from 'astro/config';
-import { contentReload, i18n, integrations, siteConfig } from './config/index.ts';
+import { contentReload, i18n, integrations, siteConfig } from './_config/index.ts';
 
-// Values are in config/. This file only hands them to Astro.
+// Values are in _config/. This file only hands them to Astro.
 export default defineConfig({
   site: siteConfig.url || undefined,
   base: siteConfig.base || '/',

@@ -524,7 +524,7 @@ export async function translate(options, kinds = KINDS) {
     names[code] || NATIVE_NAMES[code] || NATIVE_NAMES[code.split("-")[0]] || code;
   if (!others.length)
     fail(
-      "There is no language to translate into: the languages of config/state.json " +
+      "There is no language to translate into: the languages of _config/state.json " +
         `have nothing besides ${primary}. Add one with: ${CLI} lang:add <code>`,
     );
   let targets = others;

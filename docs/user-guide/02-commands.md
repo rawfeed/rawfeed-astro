@@ -30,7 +30,7 @@ Unknown options and extra arguments are errors, except for `serve`, `build`, and
 
 `backup` writes to `tmp/`. With `-d`, it writes to another folder, which must already exist. `-a` adds a path inside the project and can be repeated; paths outside the project are skipped. Symbolic links are not included. The `zip` executable is required.
 
-`doctor` checks `url` and `base` in `config/generic/site.ts`, `robots.txt`, the sitemap, internal links, the contact form, comments, and analytics. It warns when a `_config.yml` is still present, because that file is no longer read. Internal links are checked in `dist/`, so run `build` first. It exits with status 1 when it finds errors.
+`doctor` checks `url` and `base` in `_config/generic/site.ts`, `robots.txt`, the sitemap, internal links, the contact form, comments, and analytics. It warns when a `_config.yml` is still present, because that file is no longer read. Internal links are checked in `dist/`, so run `build` first. It exits with status 1 when it finds errors.
 
 ### Headers
 
@@ -54,8 +54,8 @@ The files set HSTS, `Cross-Origin-Opener-Policy`, the `frame-ancestors` policy, 
 - `post:list` accepts `--tag`, `--date` (a prefix such as `2026-01`), and `--lang`. Without `--lang`, it lists the posts of every language folder.
 - `restore:contact`, `restore:donate`, `restore:licenses`, `restore:resume` write an example page to `_pages/` (or `_pages/<code>/` with `--lang`) with `published: false`. They ask before overwriting a file; `-y` skips the question.
 - `home:about`, `home:blog` change the home page.
-- `blog:enable`, `blog:disable`, `pixels:enable`, `pixels:disable` switch site sections. They write `blog` and `pixels` in `config/state.json` and change the section pages in `_pages/<lang>/`. The previous `config/state.json` is kept as `config/state.json.bak`.
-- `lang:add CODE` prepares a language: it copies the interface data, the pages, the home page, and the section pages into `config/screen/<code>/` and `_pages/<code>/`, and adds the code to `languages` in `config/state.json`. Existing copies are kept. Then translate the copies.
+- `blog:enable`, `blog:disable`, `pixels:enable`, `pixels:disable` switch site sections. They write `blog` and `pixels` in `_config/state.json` and change the section pages in `_pages/<lang>/`. The previous `_config/state.json` is kept as `_config/state.json.bak`.
+- `lang:add CODE` prepares a language: it copies the interface data, the pages, the home page, and the section pages into `_config/screen/<code>/` and `_pages/<code>/`, and adds the code to `languages` in `_config/state.json`. Existing copies are kept. Then translate the copies.
 - `lang:rm CODE` lists the folders and files it deletes and asks before removing them; `-y` skips the question.
 
 Set `date=YYYY-MM-DD` before a content command to choose its date, for example `date=2026-01-02 npm run rawfeed -- create:draft`.
@@ -87,11 +87,11 @@ The translation commands are `translate`, `blog:translate`, `page:translate`, `p
 | `-y, --yes` | Do not ask before translating |
 | `--only <kinds>` | Only with `translate`: `posts,pages,pixels,data` |
 
-Agents must be installed and authenticated locally. The commands first print a report of the files that are missing, untranslated copies, outdated, up to date, or translated by hand (kept as they are). Missing files and untranslated copies are translated; outdated files are translated only with `--update`. Then the command asks before it translates. Translations go to `_posts/<code>/`, `_pages/<code>/`, `_pixels/<code>/`, and `config/screen/<code>/`.
+Agents must be installed and authenticated locally. The commands first print a report of the files that are missing, untranslated copies, outdated, up to date, or translated by hand (kept as they are). Missing files and untranslated copies are translated; outdated files are translated only with `--update`. Then the command asks before it translates. Translations go to `_posts/<code>/`, `_pages/<code>/`, `_pixels/<code>/`, and `_config/screen/<code>/`.
 
-Each translation records a hash of its source: a `rawfeed_source` key in the front matter, or a `// rawfeed_source:` comment line at the top of each `config/screen/` file. A change to the source makes the translation outdated. When a source file has no `ref`, the command adds one to its front matter, so the translations can be linked to it.
+Each translation records a hash of its source: a `rawfeed_source` key in the front matter, or a `// rawfeed_source:` comment line at the top of each `_config/screen/` file. A change to the source makes the translation outdated. When a source file has no `ref`, the command adds one to its front matter, so the translations can be linked to it.
 
-The command checks each answer before it writes the file. The front matter layout and date, the code blocks, and the Liquid tags must match the source; a file that does not match is skipped and reported. A `config/screen/` answer must be literal data only; an answer that contains code is rejected and nothing is written.
+The command checks each answer before it writes the file. The front matter layout and date, the code blocks, and the Liquid tags must match the source; a file that does not match is skipped and reported. A `_config/screen/` answer must be literal data only; an answer that contains code is rejected and nothing is written.
 
 `translate --install-skill` copies the translation instructions (the `rawfeed-translate` skill) to `.claude/skills/` for Claude Code and OpenCode, and to `.agents/skills/` for Codex and OpenCode.
 

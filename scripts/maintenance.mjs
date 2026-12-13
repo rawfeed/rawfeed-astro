@@ -95,7 +95,7 @@ function checkUrls({ siteConfig }, add) {
   const url = text(siteConfig.url);
   const baseurl = text(siteConfig.base);
   if (!url)
-    add("warn", "url", "url is empty in config/generic/site.ts: canonical links, social previews and the robots.txt Sitemap line need it (e.g. https://example.com)");
+    add("warn", "url", "url is empty in _config/generic/site.ts: canonical links, social previews and the robots.txt Sitemap line need it (e.g. https://example.com)");
   else if (!/^https?:\/\/[^/\s]+$/.test(url))
     add("error", "url", `url "${url}" must be a scheme and host with no path or trailing slash (e.g. https://example.com)`);
   else if (url.startsWith("http://") && !/^http:\/\/(localhost|127\.0\.0\.1)/.test(url))
@@ -204,9 +204,9 @@ export async function doctor(root = ".") {
   const add = (level, area, message) => findings.push({ level, area, message });
   for (const folder of ["_sass", "_includes"])
     if (fs.existsSync(path.join(root, folder)))
-      add("warn", "site", `${folder}/ moved to src/${folder === "_sass" ? "styles" : "includes"}/: move it and set sass.sass_dir in config/generic/theme.ts`);
+      add("warn", "site", `${folder}/ moved to src/${folder === "_sass" ? "styles" : "includes"}/: move it and set sass.sass_dir in _config/generic/theme.ts`);
   if (fs.existsSync(path.join(root, "_config.yml")))
-    add("warn", "site", "_config.yml is no longer read: move your settings to config/ and delete it");
+    add("warn", "site", "_config.yml is no longer read: move your settings to _config/ and delete it");
   if (!fs.existsSync(path.join(root, CONFIG)))
     add("error", "site", `${CONFIG} not found: run this command in the folder of your site`);
   else {

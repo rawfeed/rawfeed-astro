@@ -44,7 +44,7 @@ export function addLanguage(value) {
   const code = secondary(
     value,
     "lang:add",
-    " is the default language (language.default in config/generic/i18n.ts): its files stay at the root.",
+    " is the default language (language.default in _config/generic/i18n.ts): its files stay at the root.",
   );
   for (const dir of FOLDERS) {
     const folder = path.join(dir, code);
@@ -77,7 +77,7 @@ export async function removeLanguage(value, { yes }) {
   const code = secondary(
     value,
     "lang:rm",
-    " is the default language (language.default in config/generic/i18n.ts): its files are at the root and are not removed.",
+    " is the default language (language.default in _config/generic/i18n.ts): its files are at the root and are not removed.",
   );
   const { others, available } = languages();
   const folders = [...FOLDERS, SCREEN]

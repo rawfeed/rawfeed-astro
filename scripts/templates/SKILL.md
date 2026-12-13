@@ -1,6 +1,6 @@
 ---
 name: rawfeed-translate
-description: Translate rawfeed-astro posts, pages, pixels and config/screen data files from the default language of the site into another language, keeping front matter, code, Liquid tags and links intact. Use when asked to translate rawfeed-astro content.
+description: Translate rawfeed-astro posts, pages, pixels and _config/screen data files from the default language of the site into another language, keeping front matter, code, Liquid tags and links intact. Use when asked to translate rawfeed-astro content.
 ---
 
 # Translating rawfeed-astro content
@@ -19,7 +19,7 @@ formatting of the source.
 - `permalink` of a page: translate the words of the address into the target language
   (`/contact/` becomes `/contato/` in Portuguese). Use only lowercase ASCII letters, digits and hyphens: no
   accents, no spaces. Keep `/` as is.
-- In data files (`config/screen/*.ts`): only the string values that a visitor reads (labels, titles, messages,
+- In data files (`_config/screen/*.ts`): only the string values that a visitor reads (labels, titles, messages,
   descriptions), and the prose of comments.
 
 ## What to keep exactly as it is
@@ -58,10 +58,10 @@ The easiest way is to run `npm run rawfeed -- blog:translate -a <claude|codex|op
 `config:translate`, `pixel:translate`, or `translate` for everything), which finds what is missing and calls you
 once per file. The `index.md` at the root is never translated. If you are asked to translate files directly instead:
 
-- The default language is `language.default` in `config/generic/i18n.ts`. Its files are at the root:
-  `_posts/`, `_pages/`, `_pixels/`, `index.md`, `config/screen/`. The other languages are listed in
-  `config/state.json` (`languages`); their files live in a folder named after the code, for example
-  `_posts/pt-br/`, `_pages/pt-br/`, `_pixels/pt-br/` and `config/screen/pt-br/`.
+- The default language is `language.default` in `_config/generic/i18n.ts`. Its files are at the root:
+  `_posts/`, `_pages/`, `_pixels/`, `index.md`, `_config/screen/`. The other languages are listed in
+  `_config/state.json` (`languages`); their files live in a folder named after the code, for example
+  `_posts/pt-br/`, `_pages/pt-br/`, `_pixels/pt-br/` and `_config/screen/pt-br/`.
 - Posts and pixels: keep the date prefix of the file name and build the rest from the translated title,
   in lowercase ASCII with hyphens and no accents: `2025-09-20-welcome-to-jekyll.md` becomes
   `_posts/pt-br/2025-09-20-bem-vindo-ao-jekyll.md`.
