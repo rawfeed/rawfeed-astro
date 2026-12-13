@@ -8,7 +8,7 @@ import { boxClasses, or, view } from '../../view.mjs';
 const { page } = Astro.props;
 const v = view(page);
 const form = captcha(v.head);
-const script = fs.readFileSync('_includes/contact/google-apps-script.gs', 'utf8');
+const script = fs.readFileSync('src/includes/contact/google-apps-script.gs', 'utf8');
 const samples = [
   `export const services: ServicesConfig = {
   google: {

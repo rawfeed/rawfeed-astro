@@ -24,5 +24,5 @@ export const themeConfig: ThemeConfig = {
       spacing: 'normal',
     },
   },
-  sass: { sass_dir: '_sass', style: 'compressed' },
+  sass: { sass_dir: 'src/styles', style: 'compressed' },
 };

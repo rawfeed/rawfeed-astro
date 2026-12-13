@@ -73,7 +73,7 @@ test('draws pages with Astro components: one weblog link and no leftover templat
   assert.doesNotMatch(blog, />posts<\/a>/);
   assert.doesNotMatch(read('contact/index.html'), /include contact\//);
   assert.match(read('contact/index.html'), /function|doPost/);
-  assert.ok(!fs.existsSync('_layouts/default.html') && !fs.existsSync('_includes/layout/head.html'));
+  assert.ok(!fs.existsSync('_layouts/default.html') && !fs.existsSync('src/includes/layout/head.html'));
 });
 
 test('shows the description and tags of each post in the blog list', () => {

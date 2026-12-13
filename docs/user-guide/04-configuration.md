@@ -29,7 +29,7 @@ In `config/screen/blog.ts`, `blog.list.description` and `blog.list.tags` show ea
 
 The tags page and the categories page (`_pages/categories.md`) list each term with its number of posts; each term has a page of its own with its posts, such as `/blog/categories/<name>/`. The archive page (`_pages/archive.md`) lists the years on top and the posts of each year below.
 
-Navigation is in `config/screen/navbar.ts`. Sass is in `_sass/`, and browser behavior is in `assets/js/`.
+Navigation is in `config/screen/navbar.ts`. Sass is in `src/styles/`, and browser behavior is in `assets/js/`.
 
 Configure search and comments in `config/screen/blog.ts`, and cookie consent in `config/screen/footer.ts`. Contact form, CAPTCHA, analytics and CSP are in `services` in `config/integrations.ts`: `services.captcha`, `services.google`, `services.plausible`, `services.umami`, `services.goatcounter` and `services.csp`. Fill in the credentials for any integration before publishing. `npm run rawfeed -- doctor` reports incomplete settings.
 
@@ -41,7 +41,7 @@ In `config/generic/site.ts`, `feeds` sets the Atom feed path and the extra feeds
 
 ## Upgrading from `_config.yml` and `_data/`
 
-`_config.yml` and the `_data/` folder (`_data/generic.yml`, `_data/screen/*.yml` and their language folders) are no longer read, and there is no automatic migration. Move the values by hand into `config/`. `npm run rawfeed -- doctor` warns while `_config.yml` is present.
+`_config.yml` and the `_data/` folder (`_data/generic.yml`, `_data/screen/*.yml` and their language folders) are no longer read, and there is no automatic migration. Move the values by hand into `config/`. `npm run rawfeed -- doctor` warns while `_config.yml` is present. A site with its own `_sass/` or `_includes/` folder moves them to `src/styles/` and `src/includes/` and sets `sass.sass_dir` in `config/generic/theme.ts`.
 
 | Old key | New key |
 | --- | --- |
@@ -65,5 +65,7 @@ In `config/generic/site.ts`, `feeds` sets the Atom feed path and the extra feeds
 | `_data/screen/head.yml` `head` | `services` in `config/integrations.ts` (`csp`, `google`, `plausible`, `umami`, `goatcounter`, `captcha` keep their names) |
 | `_data/screen/<name>.yml` | `config/screen/<name>.ts` (the same keys, as `export default { ... };`) |
 | `_data/screen/<code>/` | `config/screen/<code>/` |
+| `_sass/` | `src/styles/` (set `sass.sass_dir`) |
+| `_includes/` | `src/includes/` |
 
 A language can still override these settings with `config/screen/<code>/generic.ts` or `config/screen/<code>/head.ts`, using the key shapes of the old files, as default exports.

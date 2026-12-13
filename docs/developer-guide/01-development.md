@@ -18,11 +18,12 @@ Install Node.js 22.23.4 or newer and run `npm ci`. Use `npm run serve` for the d
 - `src/site.mjs` loads rawfeed-astro settings and content, then renders the Markdown of each page, with its Liquid shortcodes.
 - `src/pages/` defines dynamic routes for content, feeds, assets, sitemap, and robots.
 - `src/layouts/` and `src/components/` draw every page. `src/components/SitePage.astro` maps the `layout` of a page to its component in `src/components/layouts/`; an unknown layout stops the build.
+- `src/includes/` holds the Liquid includes (`markdown/`, `feed/`, `assigned`, and `contact/google-apps-script.gs`), and `src/styles/` holds the Sass partials and `src/styles/main.scss`.
 - `src/view.mjs` gives the components the language, paths, screen texts and settings; `src/integrations.mjs` resolves the CAPTCHA and analytics settings.
-- Liquid is used only by content (`{% include markdown/... %}` and `{% highlight %}` in posts and pages), the shortcodes in `_includes/markdown/`, the scripts in `assets/js/` and the feeds in `_includes/feed/`.
+- Liquid is used only by content (`{% include markdown/... %}` and `{% highlight %}` in posts and pages), the shortcodes in `src/includes/markdown/`, the scripts in `assets/js/` and the feeds in `src/includes/feed/`.
 - `config/` holds the settings (see [Configuration](../user-guide/04-configuration.md)). `astro.config.mjs` only passes them to Astro, and the CLI imports them directly, so they use erasable TypeScript only (no `enum` or `namespace`) and `.ts` extensions in imports.
 - `config/screen/` holds the interface texts, loaded by `src/site.mjs`. They hold only literal data (no imports, variables or function calls), because the CLI reads them without running them.
-- `_includes/`, `_sass/`, `assets/`, and content folders retain the rawfeed-astro organization.
+- Content folders (`_posts/`, `_pages/`, `_pixels/`, and `_drafts/`) are the ones you edit. `assets/`, `blog/`, `pixels/`, and `pub/` stay in the root.
 - `scripts/` contains the local command line and maintenance tools (see below).
 - `tests/` checks generated routes, assets, and command workflows: `build.test.mjs` for the built site and `commands.test.mjs` for the commands.
 

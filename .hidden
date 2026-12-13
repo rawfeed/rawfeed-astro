@@ -6,8 +6,6 @@ scripts
 package-lock.json
 package.json
 astro.config.mjs
-_sass
-_includes
 404.html
 src
 docs

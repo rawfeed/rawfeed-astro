@@ -202,6 +202,9 @@ function checkComments(root, add) {
 export async function doctor(root = ".") {
   const findings = [];
   const add = (level, area, message) => findings.push({ level, area, message });
+  for (const folder of ["_sass", "_includes"])
+    if (fs.existsSync(path.join(root, folder)))
+      add("warn", "site", `${folder}/ moved to src/${folder === "_sass" ? "styles" : "includes"}/: move it and set sass.sass_dir in config/generic/theme.ts`);
   if (fs.existsSync(path.join(root, "_config.yml")))
     add("warn", "site", "_config.yml is no longer read: move your settings to config/ and delete it");
   if (!fs.existsSync(path.join(root, CONFIG)))

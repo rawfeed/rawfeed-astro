@@ -194,7 +194,7 @@ export function readingTime(value, lang) {
 // Liquid is used by the content only (posts and pages with {% include markdown/... %} and
 // {% highlight %}), the scripts in assets/js and the feeds. Pages are Astro components.
 const engine = new Liquid({
-  root: "_includes",
+  root: "src/includes",
   dynamicPartials: false,
   jekyllInclude: true,
 });

@@ -26,7 +26,7 @@ export async function GET({ props: { file, lang } }) {
   const headers = { 'Content-Type': types[file.split('.').pop()] || 'application/octet-stream' };
   if (file === 'css/style.css') {
     const source = matter(fs.readFileSync('assets/css/style.scss', 'utf8')).content;
-    return new Response(sass.compileString(source, { loadPaths: [site.sass?.sass_dir || '_sass'], style: site.sass?.style === 'expanded' ? 'expanded' : 'compressed' }).css, { headers });
+    return new Response(sass.compileString(source, { loadPaths: [site.sass?.sass_dir || 'src/styles'], style: site.sass?.style === 'expanded' ? 'expanded' : 'compressed' }).css, { headers });
   }
   const bytes = fs.readFileSync('assets/' + file);
   if (!renderable(file)) return new Response(bytes, { headers });

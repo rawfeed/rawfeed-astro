@@ -34,7 +34,7 @@ export async function GET({ props: { format, page, file } }) {
   if (file) return new Response(fs.readFileSync(file));
   await preparePosts();
   const template = format === 'json' ? 'json.json' : 'atom.xml';
-  const body = await liquid(fs.readFileSync('_includes/feed/' + template, 'utf8'), page);
+  const body = await liquid(fs.readFileSync('src/includes/feed/' + template, 'utf8'), page);
   // Serve Atom as ordinary XML so browsers display it in the tab instead of
   // treating the less commonly supported Atom media type as a download.
   const type = format === 'json' ? 'application/feed+json' : 'application/xml; charset=utf-8';

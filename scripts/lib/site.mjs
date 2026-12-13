@@ -137,8 +137,6 @@ const BACKUP_FOLDERS = [
   "_drafts",
   "_pages",
   "_pixels",
-  "_sass",
-  "_includes",
   "blog",
   "pixels",
   "config",
