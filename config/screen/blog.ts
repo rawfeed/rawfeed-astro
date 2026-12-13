@@ -64,6 +64,7 @@ export default {
         message: ['Read this post in approximately', 'Read this post in less than'],
         minutes_label: ['minute', 'minutes'],
       },
+      date_label: 'Published on', // label above the date of a post
       author: 'Posted by',
       related_posts: {
         enable: true,

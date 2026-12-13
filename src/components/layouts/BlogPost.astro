@@ -28,19 +28,19 @@ if (post.related_posts.enable) {
   <div class="row">
 
     <header class="post-header">
-      <h1 class="post-title p-name" itemprop="name headline">»&nbsp;{page.title}</h1>
+      <h1 class="post-title p-name" itemprop="name headline"><span class="post-title__mark" aria-hidden="true">»</span><span>{page.title}</span></h1>
 
-      <div class="row post-meta">
-        <div class="col-sm d-flex justify-content-start">
-          <time class="dt-published" datetime={isoDate(page.date)} itemprop="datePublished">{date(page.date)}</time>
+      <div class="post-meta">
+        <div class="post-meta__item">
+          <span class="post-meta__label"><Fragment set:html={or(post.date_label, 'published on')} /></span>
+          <time class="post-meta__value dt-published" datetime={isoDate(page.date)} itemprop="datePublished">{date(page.date)}</time>
         </div>
-        <div class="col-sm d-flex justify-content-end">
-          {page.author && (
-            <span itemprop="author" itemscope itemtype="http://schema.org/Person">
-              <span class="p-author h-card" itemprop="name"><Fragment set:html={or(post.author, 'author')} />:&nbsp;{page.author}</span>
-            </span>
-          )}
-        </div>
+        {page.author && (
+          <div class="post-meta__item" itemprop="author" itemscope itemtype="http://schema.org/Person">
+            <span class="post-meta__label"><Fragment set:html={or(post.author, 'author')} /></span>
+            <span class="post-meta__value p-author h-card" itemprop="name">{page.author}</span>
+          </div>
+        )}
         {post.reading_time.enable && (
           <div class="post-reading_time">[&nbsp;<Fragment set:html={readingTime(page.content, page.lang_code)} />&nbsp;]</div>
         )}
