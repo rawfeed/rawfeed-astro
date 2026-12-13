@@ -153,6 +153,7 @@ const analyticsJson = JSON.stringify(stats.items);
 
   {head.google.site_verification !== '' && <meta name="google-site-verification" content={head.google.site_verification ?? ''}>}
 
+  {page.layout === "resume" && fontSlug !== "open-sans" && <link rel="stylesheet" href={relative("/assets/fonts/open-sans/open-sans.css")} />}
   {bundledFont && <link rel="stylesheet" href={relative(`/assets/fonts/${fontSlug}/${fontSlug}.css`)}>}
   <link rel="stylesheet" href={relative('/assets/vendors/bootstrap-5.2.3/css/bootstrap.min.css')}>
 
