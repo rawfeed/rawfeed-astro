@@ -7,7 +7,7 @@ const read = file => fs.readFileSync('dist/' + file, 'utf8');
 test('publishes the Rawfeed layout and linked assets', () => {
   const index = read('index.html');
   assert.match(index, /id="main-content"/);
-  assert.match(index, /Welcome to rawfeed/);
+  assert.match(index, /Welcome to RAWFeed/i);
   assert.match(read('pt-br/index.html'), /lang="pt-BR"/i);
   assert.ok(read('assets/css/style.css').length > 1000);
   for (const file of fs.readdirSync('dist', { recursive: true }).filter(name => name.endsWith('.html'))) {

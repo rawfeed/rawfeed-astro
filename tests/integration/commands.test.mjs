@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import os from "node:os";
+import { stripVTControlCharacters } from "node:util";
 import { spawnSync } from "node:child_process";
 
 test("creates an independent site and manages its content and settings", () => {
@@ -209,7 +210,7 @@ test("shows the AI agents and their models with the ai command", (t) => {
   agent("claude", "exit 0");
   const output = run(["ai", "-a", "claude", "-lm"]);
   assert.match(output, /Models of Claude Code/);
-  assert.match(output, /\* haiku {2}fastest/);
+  assert.match(stripVTControlCharacters(output), /\* haiku {2}fastest/);
   assert.equal(run(["ai", "--agent", "claude", "--list-models"]), output);
   // What the script receives from "npm run rawfeed ai -a claude -lm".
   assert.equal(run(["ai", "claude"]), output);
