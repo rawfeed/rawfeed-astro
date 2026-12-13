@@ -1,5 +1,5 @@
 ---
-import Comments from '../Comments.astro';
+import Comments from '../../components/Comments.astro';
 import { localizedDate, readingTime, relative, site, slug, tagUrl } from '../../site.mjs';
 import { boxClasses, compare, isoDate, or, view } from '../../view.mjs';
 
@@ -48,7 +48,7 @@ if (post.related_posts.enable) {
 
     </header>
 
-    <div class="post-content e-content" itemprop="articleBody"><Fragment set:html={content} /></div>
+    <div class="post-content e-content markdown-content" itemprop="articleBody"><Fragment set:html={content} /></div>
 
     {(page.update_date || tags.length > 0) && (
       <footer class="post-footer">

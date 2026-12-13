@@ -5,7 +5,6 @@
   // border: 1px solid #ddd;
   // background-color: white;
   // padding: 20px;
-  @extend %markdown;
   margin-bottom: var(--margin-bottom);
 
   &__title {
@@ -27,7 +26,6 @@
 
 // Archive by year and by category (layout blog/archive)
 .archive {
-  @extend %markdown;
   margin-bottom: var(--margin-bottom);
 
   &__title {
@@ -40,9 +38,9 @@
     margin-bottom: 30px;
   }
 
-  // %markdown draws a disc on every li (`list-style: disc !important`); these lists have no bullets.
+  // Archive lists do not have bullets.
   li {
-    list-style: none !important;
+    list-style: none;
   }
 
   // The years hang from one vertical line, each with a short branch to its heading.
@@ -121,7 +119,7 @@
   margin-bottom: 24px;
 
   li {
-    list-style: none !important;
+    list-style: none;
   }
 
   small {

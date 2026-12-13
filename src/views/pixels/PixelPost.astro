@@ -21,7 +21,7 @@ const image = page.image;
 
       {image?.path && (
         <div class="pixel-image">
-          <figure style={image.width ? `width: ${image.width} !important;` : undefined}>
+          <figure style={image.width ? { '--pixel-image-width': image.width } : undefined}>
             <img src={relative(image.path)} alt={page.title} decoding="async" fetchpriority="high">
             {image.caption && <figcaption>{image.caption}</figcaption>}
           </figure>
@@ -30,6 +30,6 @@ const image = page.image;
 
     </header>
 
-    <div class="e-content pixel-content" itemprop="articleBody"><Fragment set:html={content} /></div>
+    <div class="e-content pixel-content markdown-content" itemprop="articleBody"><Fragment set:html={content} /></div>
   </div>
 </article>

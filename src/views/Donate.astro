@@ -1,6 +1,6 @@
 ---
-import { markdown, relative } from '../../site.mjs';
-import { boxClasses, view } from '../../view.mjs';
+import { markdown, relative } from '../site.mjs';
+import { boxClasses, view } from '../view.mjs';
 
 const { page, content } = Astro.props;
 const v = view(page);
@@ -22,7 +22,7 @@ const services = (donate.services || []).map(service => {
     )}
 
     <div class="row mt-5">
-      <div class="col donation__content"><Fragment set:html={content} /></div>
+      <div class="col donation__content markdown-content"><Fragment set:html={content} /></div>
     </div>
 
     <div class="donation-list d-flex flex-column gap-4">

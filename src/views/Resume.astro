@@ -1,10 +1,10 @@
 ---
 // The resume: a whole document, with the navbar. Data in _config/screen/resume.ts.
-import Footer from '../Footer.astro';
-import Head from '../Head.astro';
-import Navbar from '../Navbar.astro';
-import { markdown, relative, site } from '../../site.mjs';
-import { boxClasses, has, or, view } from '../../view.mjs';
+import Footer from '../components/Footer.astro';
+import Head from '../components/Head.astro';
+import Navbar from '../components/Navbar.astro';
+import { markdown, relative, site } from '../site.mjs';
+import { boxClasses, has, or, view } from '../view.mjs';
 
 const { page } = Astro.props;
 const v = view(page);
@@ -264,6 +264,6 @@ const raw = value => String(value ?? '');
     <Footer screen={screen} />
     <script is:inline src={relative('/assets/vendors/bootstrap-5.2.3/js/bootstrap.bundle.min.js')}></script>
     <script is:inline src={relative('/assets/js/default.js')}></script>
-    <script is:inline src={relative('/assets/js/resume.js')}></script>
+    {has(resume.buttons?.print?.enable) && <script is:inline src={relative('/assets/js/resume.js')} defer></script>}
   </body>
 </html>

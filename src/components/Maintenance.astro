@@ -14,7 +14,7 @@ const screen = site.rawfeed_i18n.screen[page.lang_code] || site.data.screen;
 <html lang={v.htmlLang} data-theme="light">
   <Head page={page} />
   <body>
-    <div class="mt-4 maintenance" style={`font-family: ${font.style ?? ''} !important; font-size: ${font.size ?? ''} !important; letter-spacing:${font.spacing ?? ''} !important;`}>
+    <div class="mt-4 maintenance" style={{ '--maintenance-font': font.style || undefined, '--maintenance-size': font.size || undefined, '--maintenance-spacing': font.spacing || undefined }}>
       <div class="container">
         {maintenance.gif !== '' && (
           <div class="row">

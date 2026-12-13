@@ -1,7 +1,7 @@
 ---
 import ContactGuide from './ContactGuide.astro';
-import { captcha } from '../../integrations.mjs';
-import { boxClasses, or, view } from '../../view.mjs';
+import { captcha } from '../integrations.mjs';
+import { boxClasses, or, view } from '../view.mjs';
 
 const { page, content } = Astro.props;
 const v = view(page);
@@ -67,7 +67,7 @@ const scripts = {
       </form>
     </div>
     <div class="row">
-      <div class="contact-content"><Fragment set:html={content} /></div>
+      <div class="contact-content markdown-content"><Fragment set:html={content} /></div>
     </div>
   </div>
 </> : <ContactGuide page={page} />}

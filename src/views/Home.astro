@@ -1,6 +1,6 @@
 ---
-import { markdown, site } from '../../site.mjs';
-import { has, or, view } from '../../view.mjs';
+import { markdown, site } from '../site.mjs';
+import { has, or, view } from '../view.mjs';
 
 const { page, content } = Astro.props;
 const v = view(page);
@@ -69,7 +69,7 @@ const row = page.url === v.homePath && socials.enable;
   {row && (
     <div class="container socials">
       <div class="row">
-        <div class:list={['col-sm', 'd-flex', page.text_center ? 'justify-content-center' : 'justify-content-start']} style="padding: 0 !important;">
+        <div class:list={['col-sm', 'd-flex', 'p-0', page.text_center ? 'justify-content-center' : 'justify-content-start']}>
           {links.map(item => <>
             <a class="socials-link" title={item.title} href={item.url} target="_blank" rel="noopener noreferrer">{item.title}</a><strong class="separator" set:html={settings.separator} />
           </>)}
