@@ -31,6 +31,8 @@ The tags page and the categories page (`_pages/categories.md`) list each term wi
 
 Navigation is in `_config/screen/navbar.ts`. Sass is in `src/styles/`, and browser behavior is in `src/scripts/`.
 
+In `_config/screen/navbar.ts`, set `navbar.avatar.shape` to `square` or `hexagon`. The default is `square`, which preserves the current appearance and follows `default.rounding` from `_config/generic/theme.ts`. `hexagon` uses a fuller, rounded hexagon with its point at the top for the header avatar and its enlarged modal image; the hexagon shape takes precedence over `default.rounding`.
+
 In `_config/screen/blog.ts`, use `blog.search.loading`, `blog.search.load_error` and `blog.search.retry` to customize the loading message, error message and retry button. The index loads when search opens. Retrying keeps the current query. Use `blog.search.no_results` for a successful search with no matches.
 
 Comments are disabled by default. To enable them, set `blog.post.comments.provider` in `_config/screen/blog.ts` to `giscus` or `disqus` and fill in the fields for that provider. For Giscus, set `repo`, `repo_id`, and `category_id`. Configure cookie consent in `_config/screen/footer.ts`. Contact form, CAPTCHA, analytics and CSP are in `services` in `_config/integrations.ts`: `services.captcha`, `services.google`, `services.plausible`, `services.umami`, `services.goatcounter` and `services.csp`. Fill in the credentials for any integration before publishing. `npm run rawfeed -- doctor` reports incomplete settings.

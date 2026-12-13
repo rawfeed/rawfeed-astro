@@ -25,7 +25,8 @@ const images = [avatar.image.front.light, avatar.image.front.dark, avatar.image.
 const assets = site.static_files.map(file => file.path);
 const hasAvatar = images.every(image => assets.includes(image));
 const mark = avatar.mark ?? '';
-const imageClass = ['avatar-img', settings.rounding && 'rounding'];
+const hexagon = avatar.shape === 'hexagon';
+const imageClass = ['avatar-img', settings.rounding && !hexagon && 'rounding', hexagon && 'avatar-hexagon'];
 const button = avatar.open
   ? { role: 'button', tabindex: '0', 'aria-haspopup': 'dialog', 'aria-label': or(avatar.label, 'Open the avatar picture') }
   : {};
@@ -39,6 +40,15 @@ const menuPages = [...site.pages]
     && !item.url.includes('/tags/') && !item.url.includes('404.html') && !item.layout?.includes('blog/'));
 const hasPub = assets.some(path => path.includes('/pub/'));
 ---
+{hexagon && (
+  <svg width="0" height="0" aria-hidden="true" class="position-absolute">
+    <defs>
+      <clipPath id="avatar-hexagon-clip" clipPathUnits="objectBoundingBox">
+        <path d="M .43 .017 Q .5 -.017 .57 .017 L .936 .21 Q 1 .245 1 .307 V .693 Q 1 .755 .936 .79 L .57 .983 Q .5 1.017 .43 .983 L .064 .79 Q 0 .755 0 .693 V .307 Q 0 .245 .064 .21 Z" />
+      </clipPath>
+    </defs>
+  </svg>
+)}
 <!-- modal avatar -->
 <div class="modal fade" id="avatarModal" tabindex="-1" aria-label={or(avatar.modal_label, 'Avatar')} aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered">
@@ -67,7 +77,7 @@ const hasPub = assets.some(path => path.includes('/pub/'));
   </div>
   <div class="masthead">
     {hasAvatar ? (
-      <div class:list={['avatar-wrapper', 'site-mark', mark !== '' && 'site-mark--text']}>
+      <div class:list={['avatar-wrapper', 'site-mark', mark !== '' && 'site-mark--text', hexagon && 'site-mark--hexagon']}>
         {faces.map(([theme, id, image]) => (
           <div class:list={['avatar-flipper', `${theme}-theme`, avatar.open && 'avatar-flipper__open-true', avatar.flip && 'can-flip']} {...button}>
             <div class="avatar-card">
@@ -82,7 +92,7 @@ const hasPub = assets.some(path => path.includes('/pub/'));
           </div>
         ))}
       </div>
-    ) : <span class="site-mark" aria-hidden="true">{mark !== '' ? mark : '{~}'}</span>}
+    ) : <span class:list={['site-mark', hexagon && 'site-mark--hexagon']} aria-hidden="true">{mark !== '' ? mark : '{~}'}</span>}
     <div>
       {page.url === v.homePath && page.layout !== 'blog/index'
         ? <h1 class="title">{title}</h1>

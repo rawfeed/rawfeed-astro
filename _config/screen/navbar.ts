@@ -15,9 +15,10 @@ export default {
     },
     // your website image or logo
     avatar: {
-      mark: '{~}', // leave empty to display the configured front images
+      mark: '', // leave empty to display the configured front images
       open: true,
       flip: true,
+      shape: 'hexagon', // square or rounded hexagon (point up)
       label: 'Open the avatar picture', // accessible name of the avatar when it opens the modal
       modal_label: 'Avatar', // accessible name of the avatar modal
       // note: the image (.jpg|.png) will be searched in the directory: assets/images/
