@@ -50,29 +50,34 @@ if (post.related_posts.enable) {
 
     <div class="post-content e-content" itemprop="articleBody"><Fragment set:html={content} /></div>
 
-    {page.update_date && (
-      <div class="row post-modified">
-        <time class="dt-modified" datetime={isoDate(page.update_date)} itemprop="dateModified">
-          <strong><Fragment set:html={or(post.updated_on, 'Post updated on')} />:</strong>&nbsp;{date(page.update_date)}
-        </time>
-      </div>
+    {(page.update_date || tags.length > 0) && (
+      <footer class="post-footer">
+        <div class="post-meta">
+          {page.update_date && (
+            <div class="post-meta__item">
+              <span class="post-meta__label"><Fragment set:html={or(post.updated_on, 'Post updated on')} /></span>
+              <time class="post-meta__value dt-modified" datetime={isoDate(page.update_date)} itemprop="dateModified">{date(page.update_date)}</time>
+            </div>
+          )}
+          {tags.length > 0 && (
+            <div class="post-meta__item post-footer__tags">
+              <span class="post-meta__label"><Fragment set:html={or(post.tags_label, 'tags')} /></span>
+              <ul class="post-tags">
+                {tags.map(tag => (
+                  <li class="post-tags__item">
+                    <a class="post-tags__link p-category" href={tagUrl(slug(tag), v.lang)}><span class="post-tags__hash" aria-hidden="true">#</span>{tag}</a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </div>
+      </footer>
     )}
-
-    <div class="row post-tags">
-      <ul class="tag-list">
-        <li class="tag-list__item"><strong>[<span class="spacer" set:html={or(post.tags_label, 'tags')} />]:</strong></li>
-        {tags.map(tag => <>
-          <li class="tag-list__item">
-            <a class="tag-list__link" href={tagUrl(slug(tag), v.lang)}>{tag}</a>
-          </li>
-          <li class="tag-list__item" aria-hidden="true"><strong class="separator" set:html={settings.separator} /></li>
-        </>)}
-      </ul>
-    </div>
 
   </div>
 
-  <div class="m-5 text-center">////&nbsp;<Fragment set:html={or(post.end_of_post, 'end of post')} />&nbsp;////</div>
+  <div class="post-end"><span>////&nbsp;<Fragment set:html={or(post.end_of_post, 'end of post')} />&nbsp;////</span></div>
 
   <!-- Comments -->
   <Comments page={page} />

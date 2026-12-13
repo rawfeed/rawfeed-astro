@@ -69,21 +69,6 @@
     color: var(--text-muted-color);
   }
 
-  &-modified {
-    margin-bottom: 12px;
-    color: var(--text-muted-color);
-  }
-
-  &-modified {
-    margin-top: 30px;
-  }
-
-  .dt-modified {
-    font-weight: normal !important;
-    // font-family: "SUSE Mono", sans-serif;
-    color: var(--text-muted-color);
-  }
-
   &-content {
     p::first-letter {
       text-transform: uppercase;
@@ -158,23 +143,75 @@
     }
   }
 
-  &-end {
-    margin: 40px 0px;
-    font-size: 1.2rem;
+  &-footer {
+    margin-top: 40px;
+
+    .post-meta {
+      align-items: flex-start;
+      margin-bottom: 0;
+    }
+
+    &__tags {
+      flex: 1;
+      min-width: 12rem;
+    }
   }
 
+  // The same square tags as the tags page, without the count.
   &-tags {
-    .tag-list {
-      list-style: none;
-      display: inline-flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 4px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 2px 0 0;
+    padding: 0;
 
-      &__item {
-        list-style: none;
-        display: inline;
+    // %markdown draws a disc on every li; two classes to win over it.
+    .post-tags__item {
+      margin: 0;
+      list-style: none !important;
+    }
+
+    &__link {
+      display: inline-block;
+      padding: 0 9px;
+      border: 1px solid var(--border-color);
+      line-height: 1.9;
+      color: var(--text-color);
+      text-decoration: none;
+
+      &:hover,
+      &:focus-visible {
+        border-color: var(--primary-color);
+        background: var(--primary-color);
+        color: var(--bg-color);
+
+        .post-tags__hash {
+          color: var(--bg-color);
+        }
       }
+    }
+
+    &__hash {
+      padding-right: 2px;
+      color: var(--primary-color);
+    }
+  }
+
+  &-end {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin: 40px 0;
+    font-size: 0.85rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-muted-color);
+
+    &::before,
+    &::after {
+      content: "";
+      flex: 1;
+      border-top: 1px dashed var(--border-color);
     }
   }
 }
