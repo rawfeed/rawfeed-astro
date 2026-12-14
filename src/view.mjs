@@ -42,8 +42,8 @@ export function view(page) {
   const localized = multilang && lang !== i18n.default;
 
   return {
-    themeName: 'rawfeed',
-    projectUrl: 'https://rawfeed.github.io/rawfeed-jekyll',
+    themeName: 'RAWFeed',
+    projectUrl: 'https://rawfeed.github.io/',
     i18n,
     multilang,
     lang,
