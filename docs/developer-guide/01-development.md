@@ -59,4 +59,4 @@ To add a command, define it in `scripts/rawfeed.mjs` and put its logic in the mo
 
 ## GitHub releases
 
-Pushing a tag whose name starts with `v` (for example, `v1.2.0`) runs `.github/workflows/version.yml` and publishes a GitHub Release. The release includes `.tar.gz` and `.zip` archives of the versioned source at that tag, with generated release notes.
+After tests pass on a push to `main`, the release job in `.github/workflows/ci.yml` reads the version from `package.json` and creates a GitHub Release tagged `v<version>` at that commit, with generated release notes. If that release already exists, the job skips it. GitHub automatically provides `.zip` and `.tar.gz` source archives for the release.
