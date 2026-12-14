@@ -154,8 +154,7 @@ test("shows help for every command", () => {
   assert.match(help("help", "lang:rm"), /npm run rawfeed -- lang:rm \[options\] <code>/);
   assert.match(help("-v"), /^rawfeed-astro \d/);
   assert.equal(help("version"), help("-v"));
-  // Every command runs as "npm run rawfeed --"; the scripts left are Astro's usual ones and
-  // "astro", which runs Astro (npm run astro stop).
+  // The npm scripts include generator shortcuts and the standalone release updater.
   const { scripts } = JSON.parse(fs.readFileSync("package.json", "utf8"));
   assert.deepEqual(Object.keys(scripts).sort(), [
     "astro",
@@ -164,6 +163,7 @@ test("shows help for every command", () => {
     "rawfeed",
     "serve",
     "test",
+    "update",
   ]);
   const unknown = cli("blog:translate", "--nope");
   assert.equal(unknown.status, 1);

@@ -8,7 +8,8 @@
     "serve": "node scripts/rawfeed.mjs serve",
     "preview": "astro preview",
     "astro": "node scripts/rawfeed.mjs astro",
-    "test": "npm run build && node --test"
+    "test": "npm run build && node --test",
+    "update": "node scripts/commands/update.mjs"
   },
   "keywords": [],
   "author": "William Canin <william.costa.canin@gmail.com> (https://williamcanin.github.io/)",
@@ -27,7 +28,9 @@
     "marked": "^18.4.1",
     "sass": "^1.109.0",
     "sharp": "^0.35.6",
+    "tar": "^8.1.8",
     "terser": "^5.51.4",
+    "typescript": "^5.9.3",
     "yaml": "^2.9.1"
   },
   "private": true,
