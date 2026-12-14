@@ -29,3 +29,5 @@ Markdown supports code blocks and rawfeed-astro helpers in `src/includes/markdow
 - Other pages show a player only if their host is in `services.csp['frame-src']` (`_config/integrations.ts`); give the embed address of that service. Otherwise they become a link.
 
 In production, the Content-Security-Policy in `services.csp` must allow the host: `frame-src` for players and `media-src` for video files. A language with its own `_config/screen/<code>/head.ts` needs the Vimeo and Dailymotion hosts and the `media-src` list added to it.
+
+The `pub` link in the site navigation opens the public files index in a new browser tab. It is shown when the project has public files configured.

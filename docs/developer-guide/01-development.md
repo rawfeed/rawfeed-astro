@@ -56,3 +56,7 @@ The site is generated statically by Astro. Keep content and settings in the exis
 - `templates/`: the example pages used by `restore:*` (`contact.md`, `donate.md`, `licenses.md`, `resume.md`), and `SKILL.md`, the translation instructions installed by `translate --install-skill`.
 
 To add a command, define it in `scripts/rawfeed.mjs` and put its logic in the module for its group. `npm test` runs the commands in a temporary site.
+
+## GitHub releases
+
+Pushing a tag whose name starts with `v` (for example, `v1.2.0`) runs `.github/workflows/version.yml` and publishes a GitHub Release. The release includes `.tar.gz` and `.zip` archives of the versioned source at that tag, with generated release notes.

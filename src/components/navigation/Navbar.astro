@@ -116,6 +116,6 @@ const hasPub = assets.some(path => path.includes('/pub/'));
       <span class="menu-wrap-link"><a class={page.url === item.url ? 'menu-active' : undefined} href={relative(item.url)}
         aria-current={page.url === item.url ? 'page' : undefined}>{String(item.title ?? '').toLowerCase()}</a></span>
     ))}
-    {hasPub && <span class="menu-wrap-link"><a href={relative('/pub/')}>{or(navbar.menu.pub.title, 'pub')}</a></span>}
+    {hasPub && <span class="menu-wrap-link"><a href={relative('/pub/')} target="_blank" rel="noopener noreferrer">{or(navbar.menu.pub.title, 'pub')}</a></span>}
   </nav>
 </header>
