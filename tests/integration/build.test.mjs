@@ -33,7 +33,8 @@ test('credits Astro on pages using the shared footer', () => {
   for (const file of fs.readdirSync('dist', { recursive: true }).filter(f => f.endsWith('.html'))) {
     const html = read(file);
     if (!html.includes('footer-made-by')) continue;
-    assert.match(html, /href="https:\/\/astro\.build"[^>]*>Astro<\/a>/, file);
+    assert.match(html, /href="https:\/\/rawfeed\.github\.io\/"[^>]*>\s*RAWFeed\s*<\/a>/, file);
+    assert.match(html, /href="https:\/\/astro\.build"[^>]*>\s*Astro\s*<\/a>/, file);
     assert.doesNotMatch(html, /theme for\s*<a[^>]*>Jekyll<\/a>/, file);
   }
 });
