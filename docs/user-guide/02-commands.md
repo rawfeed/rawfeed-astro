@@ -75,6 +75,10 @@ Set `date=YYYY-MM-DD` before a content command to choose its date, for example `
 
 ## AI translations
 
+The translation command reads `scripts/templates/SKILL.md` from the project. For interactive use, `npm run rawfeed -- translate --install-skill` copies it to `.claude/skills/rawfeed-translate/SKILL.md` and `.agents/skills/rawfeed-translate/SKILL.md` in the site directory.
+
+Translation instructions include page and post front matter `tags` and `categories`. Translated values containing spaces use YAML double quotes.
+
 ```sh
 npm run rawfeed ai status
 npm run rawfeed ai -a codex -lm
