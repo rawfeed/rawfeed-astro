@@ -89,3 +89,7 @@ Edit `_config/screen/socials.ts` to display social links as icons. Set `socials.
 | `home` | After the home content, including the terminal shortcuts when present |
 
 Add an optional `icon` property to each link you want displayed visually. Its value uses two Font Awesome Free classes, the family and the icon name. For example, `fa-brands fa-github`, `fa-brands fa-instagram`, and `fa-solid fa-envelope`. Find available icons in the [Font Awesome Free catalog](https://fontawesome.com/search?ic=free), then use the class names shown for the icon. The project includes the free brand and solid icon sets locally. Links without an `icon` remain in the terminal and Markdown text lists, but do not appear in the icon row. If an icon class cannot be resolved, the build logs a warning and skips that icon. Each displayed icon uses the link's `title` for its tooltip and accessible name.
+
+## Resume item classes
+
+In `_config/screen/resume.ts`, each object in `sidebar.contact.items` and `sidebar.skills.section` accepts an optional `classes` string. The theme adds its space-separated CSS classes to that contact row or skills group. For example, set `classes: 'mb-4'` to add bottom margin. Leave it empty or omit it to use the default styling.
