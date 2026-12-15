@@ -31,21 +31,25 @@ export default {
       items: [
         {
           key: 'Email',
+          classes: '',
           value: 'contact@johndoe.com',
           link: null,
         },
         {
           key: 'Site',
+          classes: '',
           value: 'johndoe.com',
           link: 'https://rawfeed.github.io/rawfeed-jekyll',
         },
         {
           key: 'Phone',
+          classes: '',
           value: '+1 9 99999-9999',
           link: null,
         },
         {
           key: 'GitHub',
+          classes: '',
           value: '@rawfeed',
           link: 'https://rawfeed.github.io/rawfeed-jekyll',
         },
@@ -126,22 +130,27 @@ export default {
       section: [
         {
           group: 'OS',
+          classes: '',
           tools: ['Linux', 'Windows'],
         },
         {
           group: 'Programming',
+          classes: '',
           tools: ['C', 'Rust', 'Python', 'Javascript'],
         },
         {
           group: 'Frameworks',
+          classes: '',
           tools: ['React', 'Node.js'],
         },
         {
           group: 'DevOps',
+          classes: '',
           tools: ['Docker', 'Kubernetes'],
         },
         {
           group: 'Others',
+          classes: '',
           tools: ['Git', 'AWS'],
         },
       ],
