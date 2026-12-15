@@ -45,7 +45,7 @@ const raw = value => String(value ?? '');
                         <span class="section-item__title"><Fragment set:html={raw(item?.key)} /></span>
                       </> : null}
                       {has(item?.link) ? <>
-                        <a href={item.link} target="_blank" rel="noopener noreferrer"><Fragment set:html={raw(item?.value)} /></a>
+                        <a href={/^[^\s:/@]+@[^\s:/@]+$/.test(item.link) ? `mailto:${item.link}` : item.link} target={/^[^\s:/@]+@[^\s:/@]+$/.test(item.link) || /^mailto:/i.test(item.link) ? undefined : "_blank"} rel="noopener noreferrer"><Fragment set:html={raw(item?.value)} /></a>
                       </> : <>
                         <Fragment set:html={raw(item?.value)} />
                       </>}

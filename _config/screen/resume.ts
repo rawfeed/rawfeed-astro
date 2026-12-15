@@ -33,7 +33,7 @@ export default {
           key: 'Email',
           classes: '',
           value: 'contact@johndoe.com',
-          link: null,
+          link: 'contact@johndoe.com',
         },
         {
           key: 'Site',

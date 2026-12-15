@@ -62,7 +62,7 @@ const scripts = {
           <small class="contact-form__captcha-notice" set:html={or(contact.captcha.notice, 'This form is protected by Google Cloud Fraud Defense (reCAPTCHA).')} />
         )}
         <div class="d-flex justify-content-end mb-5">
-          <button id="submitButton" type="submit" class="btn contact-form__submit" set:html={or(contact.button.text, 'Send!')} />
+          <button id="submitButton" type="submit" class="text-link contact-form__submit" set:html={or(contact.button.text, 'Send!')} />
         </div>
       </form>
     </div>

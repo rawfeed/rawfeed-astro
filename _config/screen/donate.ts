@@ -9,6 +9,9 @@ export default {
         address: 'Address',
       },
     },
+    open_button: {
+      text: 'Open',
+    },
     copy_button: {
       text: 'Copy',
       clicked: 'Copied!',
