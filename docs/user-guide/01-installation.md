@@ -32,6 +32,14 @@ The installer downloads a GitHub tag archive with `curl` and extracts it with `t
 sh -c "$(curl -fsSL https://rawfeed.github.io/install/rawfeed-astro.sh)" -- -v 1.0.1
 ```
 
+The installer automatically repairs the original updater in fresh Astro 1.0.0 and 1.0.1 sites. To repair an existing site, run this from its directory:
+
+```sh
+sh -c "$(curl -fsSL https://rawfeed.github.io/install/rawfeed-astro.sh)" -- --repair-updater
+```
+
+The repair is safe to repeat. It only changes the updater when the site version and updater match the original. A customized or unsupported updater is left unchanged and reported. The site path is optional; when omitted, the current directory is used.
+
 ## Build
 
 ```sh

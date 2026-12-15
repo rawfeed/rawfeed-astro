@@ -118,6 +118,19 @@ If the agent's usage quota is spent, the command stops, leaves the remaining fil
 
 Run `npm run update` from the site root to install the latest stable GitHub release. The updater compares the release with your installed version and local files. It updates project runtime files and configuration, while excluding documentation and test files. For configuration files, it adds newly introduced keys while preserving your existing values and keys you removed. Code changes are merged when possible. A conflict in a managed project file stops the update and reports the conflict.
 
+Fresh Astro 1.0.0 and 1.0.1 installations automatically repair the original updater. If an existing site from either version has that updater, run the installer from the site directory to repair it:
+
+```sh
+sh -c "$(curl -fsSL https://rawfeed.github.io/install/rawfeed-astro.sh)" -- --repair-updater
+```
+
+The site path is optional; when omitted, the current directory is used. The repair is idempotent. It validates the site version and original updater contents, and refuses to change a customized or unsupported updater. After repairing, preview the update and then apply it:
+
+```sh
+npm run update -- --dry-run
+npm run update
+```
+
 Preview the file changes without applying them with `npm run update -- --dry-run`. The updater keeps a backup under `tmp/rawfeed-update-backup-*`, including a `changes.json` manifest of changed paths. Run `npm run build` and `npm test` afterward to check the site.
 
 If an older updater stops on a conflict in `docs/` or `tests/`, extract the corrected release into a separate directory, install its dependencies there, and run its updater against the existing site. Pass `--base` only when the installed-version archive is unavailable, using a pristine copy of that version:
