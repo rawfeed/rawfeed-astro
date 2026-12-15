@@ -3,8 +3,6 @@
 
 export default {
   donate: {
-    title: 'Support the Project',
-    description: 'If this project helps you, consider supporting it',
     input: {
       label: {
         key: 'Chave',

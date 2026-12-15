@@ -12,17 +12,8 @@ const services = (donate.services || []).map(service => {
 ---
 <div id="donation" class:list={['donation', 'py-5', ...boxClasses(v.settings)]}>
   <div class="container">
-    {(donate.title || donate.description) && (
-      <div class="row justify-content-center mb-5">
-        <div class="col-lg-8 text-center">
-          <h1 class="display-5 fw-bold mb-3 donation__title" set:html={donate.title} />
-          <p class="mb-0 donation__description" set:html={donate.description} />
-        </div>
-      </div>
-    )}
-
     <div class="row mt-5">
-      <div class="col donation__content markdown-content"><Fragment set:html={content} /></div>
+      <div class="col donation__content markdown-content text-center"><Fragment set:html={content} /></div>
     </div>
 
     <div class="donation-list d-flex flex-column gap-4">
