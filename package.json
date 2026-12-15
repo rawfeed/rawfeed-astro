@@ -1,6 +1,6 @@
 {
   "name": "rawfeed-astro",
-  "version": "1.0.8",
+  "version": "1.0.9",
   "description": "rawfeed-astro: static site built with Astro",
   "scripts": {
     "rawfeed": "node scripts/rawfeed.mjs",
