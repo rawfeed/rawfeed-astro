@@ -10,9 +10,9 @@ const services = (donate.services || []).map(service => {
   return { ...service, key, copyable: key === 'pix' || key.includes('bitcoin') };
 });
 ---
-<div id="donation" class:list={['donation', 'py-5', ...boxClasses(v.settings)]}>
+<div id="donation" class:list={['donation', ...boxClasses(v.settings)]}>
   <div class="container">
-    <div class="row mt-5">
+    <div class="row mb-4">
       <div class="col donation__content markdown-content text-center"><Fragment set:html={content} /></div>
     </div>
 
